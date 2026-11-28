@@ -93,8 +93,12 @@ export const firstDayOfMonths = (months) => Math.ceil((365 * months) / 12);
  * just cause), "mutualAgreement" (accordCommun) or "death" (deces); `party`
  * is "employer" or "employee" for the first three.
  */
+/** dureeEssaiMax: the longest trial period, in days; a trial ends by then. */
+export const TRIAL_MAX_DAYS = 90;
+
 export const isSeveranceDue = (cause) =>
-  (cause.kind === "ordinaryTermination" && cause.party === "employer") || cause.kind === "mutualAgreement";
+  ((cause.kind === "trialTermination" || cause.kind === "ordinaryTermination") && cause.party === "employer") ||
+  cause.kind === "mutualAgreement";
 
 /** indemniteRupture: severance actually paid, in cents, for a seniority in days. */
 export const severancePay = (history, days, cause, params = LAW_PARAMS) =>

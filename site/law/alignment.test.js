@@ -8,7 +8,7 @@ import { ENRICHED, OPEN_NOTIONS } from "./enriched.js";
 import { buildPages } from "./pages.js";
 import { allLimits, allPromises } from "./render.js";
 import { SIMULATORS } from "./simulators.js";
-import { LAW_PARAMS, curveShape } from "../src/lib/p6.js";
+import { LAW_PARAMS, TRIAL_MAX_DAYS, curveShape } from "../src/lib/p6.js";
 import { checkedTheorems } from "../src/lib/promises.js";
 import { eq, mul, q } from "../src/lib/rational.js";
 import { NOTICE_POINTS, notice } from "../src/lib/notice.js";
@@ -32,6 +32,7 @@ describe("site ↔ Lean", () => {
     expect(eq(q(LAW_PARAMS.saturationDays), leanValue("ancienneteSaturation"))).toBe(true);
     expect(eq(mul(LAW_PARAMS.brakingShare, q(LAW_PARAMS.saturationDays)), leanValue("debutFreinage"))).toBe(true);
     expect(eq(LAW_PARAMS.alpha, leanValue("alphaSR"))).toBe(true);
+    expect(eq(q(TRIAL_MAX_DAYS), leanValue("dureeEssaiMax"))).toBe(true);
   });
 
   // The severance simulator recomputes `courbe` in JS: same line and parabola.

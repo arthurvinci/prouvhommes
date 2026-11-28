@@ -121,11 +121,18 @@ describe("P6 properties", () => {
     expect(severancePay(h, 3650, { kind: "mutualAgreement" })).toBeGreaterThan(0n);
   });
 
-  test("no severance unless the employer terminates ordinarily or by agreement", () => {
+  test("an employer's trial termination pays what a dismissal would (indemniteRupture_essai)", () => {
+    const h = repeat(3, 300000);
+    const trial = { kind: "trialTermination", party: "employer" };
+    expect(severancePay(h, 90, trial)).toBe(severancePay(h, 90, fired));
+    expect(severancePay(h, 90, trial)).toBeGreaterThan(0n);
+  });
+
+  test("no severance unless the employer terminates or by agreement", () => {
     const h = repeat(120, 300000);
     for (const cause of [
       { kind: "ordinaryTermination", party: "employee" },
-      { kind: "trialTermination", party: "employer" },
+      { kind: "trialTermination", party: "employee" },
       { kind: "immediateTermination", party: "employer" },
       { kind: "death" },
     ]) {

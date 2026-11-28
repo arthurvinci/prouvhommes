@@ -25,12 +25,13 @@ export const OPEN_NOTIONS = {
 
 export const ENRICHED = {
   "art:indemnite": {
-    sourceHash: "cd01ae56f3ed",
+    sourceHash: "51ed605177eb",
     leanDecls: [
       "indemniteRupture", "indemniteDue", "indemnite", "indemniteQ", "coefficient", "courbe",
       "ancienneteRetenue", "plafondMois", "ancienneteSaturation", "debutFreinage",
     ],
     links: {
+      trial: String.raw`\.ruptureEssai \.employeur`,
       due: String.raw`\.resiliationOrdinaire \.employeur|indemniteDue`,
       agreement: String.raw`\.accordCommun => true`,
       sr: String.raw`salaireReference|\bsr\b`,
@@ -45,7 +46,7 @@ export const ENRICHED = {
       notDue: String.raw`_ => false`,
     },
     body: `
-<p><span class="para">I. —</span> En cas de <span class="link" data-link="due">résiliation ordinaire du contrat par l’employeur</span> ou <span class="link" data-link="agreement">d’accord écrit des parties</span>, le salarié a droit à une indemnité de rupture.</p>
+<p><span class="para">I. —</span> En cas de <span class="link" data-link="trial">rupture pendant la période d’essai</span> ou de <span class="link" data-link="due">résiliation ordinaire du contrat par l’employeur</span>, ou <span class="link" data-link="agreement">d’accord écrit des parties</span>, le salarié a droit à une indemnité de rupture.</p>
 <p><span class="para">II. —</span> Le montant de l’indemnité est</p>
 <div class="formula" role="math" aria-label="I égale la partie entière de S R fois C de min de j et saturation, avec C de x égale x divisé par la pente si x est au plus le début du freinage, et plafond moins le carré de saturation moins x, divisé par le dénominateur de la parabole, sinon">
   <span class="formula-main"><var>I</var> = <span class="link" data-link="floor">⌊</span> <span class="link" data-link="sr"><var>SR</var></span> × <span class="link" data-link="curve"><var>C</var></span><span class="paren">(</span><span class="link" data-link="seniority">min(<var>j</var>, ${live("saturationYears", "7 300")})</span><span class="paren">)</span> <span class="link" data-link="floor">⌋</span></span>
@@ -53,7 +54,7 @@ export const ENRICHED = {
 </div>
 <p>où <span class="link" data-link="sr"><var>SR</var></span> est le salaire de référence défini à l’article&nbsp;{{ref:art:salaire-reference}} et <span class="link" data-link="seniority"><var>j</var> l’ancienneté du salarié en jours</span> au dernier jour du contrat (article&nbsp;{{ref:art:delais}}). Le montant est <span class="link" data-link="floor">arrondi au centime d’euro inférieur</span>. Aucun calcul intermédiaire n’est arrondi.</p>
 <p>L’indemnité est ainsi <span class="link" data-link="slope"><span data-derived="perYear">d’un tiers de mois</span> de salaire de référence par année d’ancienneté</span> jusqu’à <span class="link" data-link="braking"><span data-derived="brakingYears">seize</span> ans</span> ; elle croît ensuite de moins en moins vite, <span class="link" data-link="cap">jusqu’au plafond de <span data-derived="capWords">six</span> mois</span>, <span class="link" data-link="saturation">atteint après <span data-derived="saturationWords">vingt</span> ans</span>.</p>
-<p><span class="para">III. —</span> <span class="link" data-link="notDue">L’indemnité n’est due ni en cas de démission, ni en cas de rupture pendant la période d’essai, ni en cas de résiliation immédiate pour <span class="open-notion">juste motif</span>, ni en cas de décès du salarié</span>.</p>
+<p><span class="para">III. —</span> <span class="link" data-link="notDue">L’indemnité n’est due ni en cas de démission, ni en cas de rupture pendant la période d’essai par le salarié, ni en cas de résiliation immédiate pour <span class="open-notion">juste motif</span>, ni en cas de décès du salarié</span>.</p>
 `,
     // Replaces the LaTeX table: simulator, curve and live values table.
     extra: "severance-simulator",
