@@ -101,20 +101,10 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.coefficient_nonFractionnable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms coefficient_nonFractionnable
 
-/-! Une courbe qui part à plat est abusable : c'est le cas de la smoothstep et de la rampe, écartées. -/
-
-/-- info: 'Prouvhommes.depart_plat_abusable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms depart_plat_abusable
-
 /-! Jusqu'à 20,5 ans d'ancienneté, l'indemnité n'est jamais inférieure à celle du droit actuel. -/
 
 /-- info: 'Prouvhommes.coefficient_ge_loi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms coefficient_ge_loi
-
-/-! Le droit actuel est abusable : deux contrats de 10 ans coûtent moins qu'une carrière de 20 ans. -/
-
-/-- info: 'Prouvhommes.droitActuel_abusable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms droitActuel_abusable
 
 /-! ## Rupture (P1, P3, P4, P8, P9, P9 bis) -/
 
@@ -169,11 +159,6 @@ namespace Prouvhommes
 
 /-- info: 'Prouvhommes.continuite_preavis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms continuite_preavis
-
-/-! La durée minimale ne vaut pas pour la démission : un contrat peut ramener le préavis du salarié à zéro. -/
-
-/-- info: 'Prouvhommes.demission_sans_duree_minimale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms demission_sans_duree_minimale
 
 /-! ## Hiérarchie des normes (M4, P15) -/
 
@@ -289,5 +274,25 @@ namespace Prouvhommes
 
 /-- info: 'Prouvhommes.pas_de_rachat_conges' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms pas_de_rachat_conges
+
+/-! ## Limites et contre-exemples -/
+
+/-! Ces théorèmes ne sont pas des promesses : ils montrent ce que le code ne
+garantit pas, ou pourquoi une autre règle a été écartée. -/
+
+/-! La durée minimale ne vaut pas pour la démission : un contrat peut ramener le préavis du salarié à zéro. -/
+
+/-- info: 'Prouvhommes.demission_sans_duree_minimale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms demission_sans_duree_minimale
+
+/-! Écartée : une courbe d'indemnité qui part à plat est abusable, comme la smoothstep (v0.9) et la rampe. Remplacer ses salariés plus souvent y coûte moins par jour travaillé. -/
+
+/-- info: 'Prouvhommes.depart_plat_abusable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms depart_plat_abusable
+
+/-! Droit actuel : son indemnité de licenciement est abusable. Deux contrats de 10 ans coûtent 5 mois de salaire à l'employeur, contre 5,83 pour 20 ans d'affilée. -/
+
+/-- info: 'Prouvhommes.droitActuel_abusable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms droitActuel_abusable
 
 end Prouvhommes

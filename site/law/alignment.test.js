@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { readLaw } from "./extract.js";
 import { ENRICHED, OPEN_NOTIONS } from "./enriched.js";
 import { buildPages } from "./pages.js";
+import { allLimits, allPromises } from "./render.js";
 import { SIMULATORS } from "./simulators.js";
 import { LAW_PARAMS, curveShape } from "../src/lib/p6.js";
 import { checkedTheorems } from "../src/lib/promises.js";
@@ -100,6 +101,18 @@ describe("site ↔ text", () => {
       expect(html, a.slug).toBeDefined();
       expect(html).toContain(`<span class="article-number" aria-hidden="true">${a.number}</span>`);
     }
+  });
+
+  // Counterexamples are proved but are not promises of the code.
+  test("limits and counterexamples are listed apart from the promises", () => {
+    const limits = allLimits(law).map((p) => p.name);
+    expect(limits).toEqual(expect.arrayContaining(["demission_sans_duree_minimale", "depart_plat_abusable", "droitActuel_abusable"]));
+    const promises = allPromises(law).map((p) => p.name);
+    expect(promises.filter((n) => limits.includes(n))).toEqual([]);
+    const html = pages.get("/promesses/");
+    expect(html).toContain('id="d-limites"');
+    const uncited = html.slice(html.indexOf('id="d-transverses"'), html.indexOf('id="d-limites"'));
+    for (const n of limits) expect(uncited).not.toContain(n);
   });
 
   test("tables of the text are rendered, not dropped", () => {
