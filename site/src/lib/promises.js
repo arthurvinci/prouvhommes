@@ -117,6 +117,11 @@ const CHECKS = {
     text: "Ne dépend d’aucun seuil : elle reste prouvée.",
   }),
 
+  indemniteRupture_accord: () => ({
+    state: "unaffected",
+    text: "Ne dépend d’aucun seuil : l’accord écrit verse toujours l’indemnité d’un licenciement.",
+  }),
+
   // Monotone in seniority: checked day by day over 50 years.
   indemnite_mono_anciennete(p) {
     let prev = 0n;

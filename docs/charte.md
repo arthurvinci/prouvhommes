@@ -40,6 +40,8 @@
   - P3, P4 (D3) : l'ancienneté acquise chez le même employeur ou dans le même groupe se cumule pour le préavis, quel que soit l'écart entre les contrats ; pas de nouvel essai en cas de réembauche.
   - P8 (D4) : pendant un même préavis, la suspension pour incapacité dure au plus deux fois ce préavis, toutes incapacités confondues. La grossesse et le congé de maternité restent protégés en entier.
   - P11 (D5) : repos hebdomadaire de 35 h consécutives sur toute période glissante de 7 jours, et non plus par semaine civile.
+  - P6 : l'accord écrit verse l'indemnité d'un licenciement prenant fin le même jour (dans le texte et prouvé en Lean).
+  - M9 : limite assumée. Avec un salaire qui monte, licencier puis réembaucher le même salarié peut coûter un peu moins cher que le garder, parce que le salaire de référence pondère davantage les mois récents. Le salaire de référence est conservé.
 
 ---
 
@@ -97,8 +99,9 @@
 
   - **j** = ancienneté en jours ; un tiers de mois de salaire de référence par année jusqu'à 16 ans, puis un freinage quadratique jusqu'au plafond de 6 mois, atteint à 20 ans sans cassure (DÉCIDÉ, D1).
   - La courbe est concave et part de zéro : elle vérifie le non-fractionnement et la non-rotation (M9). Jusqu'à 20,5 ans d'ancienneté, elle donne chaque jour au moins le droit actuel (prouvé en Lean).
-  - **Cas où elle est due :** en cas de résiliation ordinaire **par l'employeur** (P4). Elle n'est pas due en cas de démission ni de résiliation immédiate pour juste motif (P9).
-  - **Extensions décidées (28/11/2026, pas encore dans le texte) :** l'indemnité est due aussi pour une rupture d'essai voulue par l'employeur ; l'accord écrit verse au moins l'indemnité d'un licenciement ; une modification d'un élément essentiel du contrat refusée par le salarié vaut résiliation ordinaire par l'employeur.
+  - **Cas où elle est due :** en cas de résiliation ordinaire **par l'employeur** (P4) et d'**accord écrit** des parties (P9 bis), qui verse au moins l'indemnité d'un licenciement prenant fin le même jour (DÉCIDÉ, prouvé en Lean). Elle n'est pas due en cas de démission, de résiliation immédiate pour juste motif (P9) ni de décès.
+  - **Extensions décidées (28/11/2026, pas encore dans le texte) :** l'indemnité est due aussi pour une rupture d'essai voulue par l'employeur ; une modification d'un élément essentiel du contrat refusée par le salarié vaut résiliation ordinaire par l'employeur.
+  - **Limite assumée (28/11/2026) :** le non-fractionnement n'est garanti que pour un salaire constant d'un contrat à l'autre. Le salaire de référence pondérant davantage les mois récents, licencier puis réembaucher un salarié dont le salaire monte peut coûter un peu moins cher que le garder. Le cas est jugé improbable en pratique, et le salaire de référence est conservé tel quel.
   - **SR = salaire de référence = moyenne pondérée des salaires ramenés à temps plein** (DÉCIDÉ) :
     - **Données :** pour chaque mois, le salaire mensuel (rémunération brute totale, primes et heures supplémentaires comprises) et le taux d'activité τ ∈ [0, 1] (fraction du mois travaillée ou rémunérée, congés payés compris).
     - **Récurrence :** sur tout le contrat, du plus ancien au plus récent, A₀ = B₀ = 0, Aₖ = (1/24)·sₖ + (23/24)·Aₖ₋₁, Bₖ = (1/24)·τₖ + (23/24)·Bₖ₋₁ ; SR = A / B (0 si B = 0).
@@ -107,7 +110,7 @@
 - **P7. Congé abusif = liste fermée de motifs interdits.** Sanction : indemnité forfaitaire plafonnée, sans réintégration.
 - **P8. Périodes de protection.** Congé nul pendant une incapacité ou une maternité ; un préavis en cours est suspendu. Pendant un même préavis, la suspension pour incapacité dure au plus deux fois ce préavis, toutes incapacités confondues ; la grossesse et le congé de maternité restent protégés en entier (DÉCIDÉ, D4, pas encore dans le texte).
 - **P9. Résiliation immédiate pour juste motif** (notion ouverte, M2).
-- **P9 bis. Autres fins de la relation** (DÉCIDÉ). Les parties peuvent mettre fin au contrat d'un commun accord, par écrit, sans préavis. Le contrat prend fin de plein droit au décès du salarié. Aucune de ces fins n'ouvre droit à l'indemnité de rupture (P6).
+- **P9 bis. Autres fins de la relation** (DÉCIDÉ). Les parties peuvent mettre fin au contrat d'un commun accord, par écrit, sans préavis. Le contrat prend fin de plein droit au décès du salarié. L'accord écrit ouvre droit à l'indemnité de rupture (P6), le décès non.
 
 ### Temps de travail (aligné sur la directive 2003/88, DÉCIDÉ)
 - **P10. Pas de durée légale.** Seule la durée contractuelle existe.

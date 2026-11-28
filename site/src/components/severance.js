@@ -19,8 +19,6 @@ const CAUSES = [
 // What current French law does in the cases where this code
 // owes nothing (shown instead of an all-zero chart).
 const NOT_DUE_NOTES = {
-  mutualAgreement:
-    "Ce code ne prévoit pas d’indemnité en cas d’accord. En droit actuel, la rupture conventionnelle ouvre droit à une indemnité au moins égale à l’indemnité légale de licenciement (article L1237-13 du code du travail).",
   default:
     "Rien à comparer : dans ce cas, le droit actuel ne prévoit pas non plus d’indemnité légale, quelle que soit l’ancienneté.",
 };
@@ -110,7 +108,7 @@ ${
     $('[data-out="detail"]').innerHTML =
       due
         ? `${decimal(coef)} mois de salaire de référence${coef.d === 1n ? "" : ` (exactement ${fraction(coef)})`}. Calcul : ⌊ ${euros(salary)} × ${fraction(coef)} ⌋, arrondi une seule fois, au centime inférieur.`
-        : "Pas d’indemnité : elle n’est due qu’en cas de licenciement ordinaire (III).";
+        : "Pas d’indemnité : elle n’est due qu’en cas de licenciement ordinaire ou d’accord écrit (I et III).";
 
     // Nothing to plot when no severance is due: every curve would be 0.
     for (const el of root.querySelectorAll("[data-due-only]")) el.hidden = !due;

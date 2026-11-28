@@ -23,9 +23,9 @@ eux qui révèlent les effets que personne n'a écrits :
   préavis à la fin de l'essai », quels que soient l'accord et le contrat ;
 * `demission_sans_duree_minimale` : ce n'est pas vrai d'une démission, dont le
   préavis peut être raccourci jusqu'à zéro ;
-* `accord_domine_licenciement` : pour l'employeur, faire signer un accord
-  écrit au lieu de licencier met fin au contrat plus tôt (de tout le
-  préavis), et sans indemnité ;
+* `accord_paie_licenciement` : faire signer un accord écrit au lieu de
+  licencier met fin au contrat plus tôt (de tout le préavis), mais l'accord
+  verse l'indemnité d'un licenciement prenant fin le même jour ;
 * `continuite_preavis` : notifier un licenciement un jour plus tard fait finir
   le contrat 1 ou 2 jours plus tard, jamais plus. Avec l'ancienne version à
   paliers, un jour de retard au premier anniversaire coûtait 31 jours.
@@ -170,19 +170,21 @@ theorem demission_sans_duree_minimale :
   ⟨scenarioDemissionImmediate,
     ⟨.resiliationOrdinaire .salarie, 30, 0⟩, by decide +kernel, rfl, by decide⟩
 
-/-- **L'accord écrit domine le licenciement, pour l'employeur.** Dans toute
-relation qui se termine par un licenciement ordinaire, remplacer la
-notification du licenciement par un accord écrit, signé le même jour, met fin
-au contrat plus tôt, d'au moins le préavis légal à la fin de l'essai (pas de
-préavis à payer), et sans indemnité. Le code donne ainsi à l'employeur une raison forte d'obtenir la
-signature du salarié. -/
-theorem accord_domine_licenciement (s : Scenario I) {i : Issue} (h : s.issue = some i)
+/-- **L'accord écrit paie comme un licenciement.** Dans toute relation qui se
+termine par un licenciement ordinaire, remplacer la notification du
+licenciement par un accord écrit, signé le même jour, met fin au contrat plus
+tôt, d'au moins le préavis légal à la fin de l'essai. Mais l'accord verse
+l'indemnité qu'aurait versée un licenciement prenant fin ce jour-là : il
+n'économise à l'employeur que le préavis, qui est travaillé et payé, et
+l'ancienneté acquise pendant ce préavis (au plus 90 jours, soit moins de
+1/12 de mois de salaire de référence). -/
+theorem accord_paie_licenciement (s : Scenario I) {i : Issue} (h : s.issue = some i)
     (hc : i.cause = .resiliationOrdinaire .employeur) :
     ∃ pre post, s.evenements = pre ++ .notification .employeur :: post ∧
       ∃ i', ({ s with evenements := pre ++ .accordCommun :: post } : Scenario I).issue = some i' ∧
         i'.cause = .accordCommun ∧
         i'.dernierJour + preavis s.contratApplicable.dureeEssai ≤ i.dernierJour ∧
-        i'.indemnite = 0 := by
+        i'.indemnite = (s.issueDe (.resiliationOrdinaire .employeur) i'.dernierJour).indemnite := by
   obtain ⟨hp, -⟩ := s.issue_eq_some h
   rw [hc] at hp
   have hp' : (execute s.contratApplicable s.conventions.delais s.evenements).phase
