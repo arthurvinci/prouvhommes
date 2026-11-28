@@ -7,9 +7,9 @@ import { readLaw } from "./extract.js";
 import { ENRICHED, OPEN_NOTIONS } from "./enriched.js";
 import { buildPages } from "./pages.js";
 import { SIMULATORS } from "./simulators.js";
-import { LAW_PARAMS } from "../src/lib/p6.js";
+import { LAW_PARAMS, curveShape } from "../src/lib/p6.js";
 import { checkedTheorems } from "../src/lib/promises.js";
-import { eq, q } from "../src/lib/rational.js";
+import { eq, mul, q } from "../src/lib/rational.js";
 import { NOTICE_POINTS, notice } from "../src/lib/notice.js";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -28,15 +28,26 @@ describe("site ↔ Lean", () => {
   // proved for the Lean ones.
   test("the law's thresholds equal the Lean constants", () => {
     expect(eq(LAW_PARAMS.capMonths, leanValue("plafondMois"))).toBe(true);
-    expect(eq(q(LAW_PARAMS.saturationMonths), leanValue("ancienneteSaturation"))).toBe(true);
+    expect(eq(q(LAW_PARAMS.saturationDays), leanValue("ancienneteSaturation"))).toBe(true);
+    expect(eq(mul(LAW_PARAMS.brakingShare, q(LAW_PARAMS.saturationDays)), leanValue("debutFreinage"))).toBe(true);
     expect(eq(LAW_PARAMS.alpha, leanValue("alphaSR"))).toBe(true);
+  });
+
+  // The severance simulator recomputes `courbe` in JS: same line and parabola.
+  test("the severance simulator computes Lean's courbe", () => {
+    expect(law.decls.get("courbe").source.replace(/\s+/g, " ")).toContain(
+      "if x ≤ 5840 then x / 1095 else 6 - (7300 - x) ^ 2 / 3197400",
+    );
+    const shape = curveShape(LAW_PARAMS);
+    expect(eq(shape.slope, q(1, 1095))).toBe(true);
+    expect(eq(shape.parabola, q(3197400))).toBe(true);
   });
 
   // The notice simulator recomputes `preavis` in JS: same formula, same
   // points of passage as the Lean theorems `preavis_zero` … `preavis_neuf_ans`.
   test("the notice simulator computes Lean's preavis", () => {
     expect(law.decls.get("preavis").source.replace(/\s+/g, " ")).toContain(
-      "min (min (7 + 23 * j / 30) (30 + 6 * (j - 30) / 67)) (min (60 + 3 * (j - 365) / 292) 90)",
+      "min (min (7 + 23 * j / 365) (30 + 3 * (j - 365) / 146)) 90",
     );
     const points = [...law.decls.values()]
       .map((d) => d.source.match(/^theorem preavis_\w+ : preavis (\d+) = (\d+)/))
@@ -44,7 +55,8 @@ describe("site ↔ Lean", () => {
       .map((m) => [Number(m[1]), Number(m[2])]);
     expect(points.length).toBeGreaterThanOrEqual(4);
     for (const [j, n] of points) expect(notice(j), `preavis ${j}`).toBe(n);
-    expect(NOTICE_POINTS).toEqual(points);
+    // The points the chart marks are among the Lean ones.
+    for (const pt of NOTICE_POINTS) expect(points).toContainEqual(pt);
   });
 
   test("every theorem with a live check exists in Lean", () => {

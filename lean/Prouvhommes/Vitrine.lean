@@ -1,5 +1,6 @@
 import Prouvhommes.Preavis
 import Prouvhommes.Indemnite
+import Prouvhommes.NonAbus
 import Prouvhommes.Rupture
 import Prouvhommes.Hierarchie
 import Prouvhommes.TempsDeTravail
@@ -78,10 +79,42 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.indemnite_mono_anciennete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms indemnite_mono_anciennete
 
-/-! Pas d'effet de seuil : un mois d'ancienneté de plus augmente l'indemnité de moins de 3/80 du salaire de référence, plus un centime. -/
+/-! Pas d'effet de seuil : un jour d'ancienneté de plus augmente l'indemnité d'au plus 1/1095 du salaire de référence, plus un centime. -/
 
-/-- info: 'Prouvhommes.indemnite_saut_mensuel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms indemnite_saut_mensuel
+/-- info: 'Prouvhommes.indemnite_saut_quotidien' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms indemnite_saut_quotidien
+
+/-! ## Non-abus -/
+
+/-! La courbe d'indemnité vérifie la non-rotation : garder un salarié plus longtemps ne coûte jamais plus cher par jour travaillé. -/
+
+/-- info: 'Prouvhommes.coefficient_nonRotation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coefficient_nonRotation
+
+/-! Pour toute courbe nulle en 0, la non-rotation entraîne le non-fractionnement. -/
+
+/-- info: 'Prouvhommes.nonRotation_nonFractionnable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms nonRotation_nonFractionnable
+
+/-! Licencier puis réembaucher le même salarié ne coûte jamais moins que le garder. -/
+
+/-- info: 'Prouvhommes.coefficient_nonFractionnable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coefficient_nonFractionnable
+
+/-! Une courbe qui part à plat est abusable : c'est le cas de la smoothstep et de la rampe, écartées. -/
+
+/-- info: 'Prouvhommes.depart_plat_abusable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms depart_plat_abusable
+
+/-! Jusqu'à 20,5 ans d'ancienneté, l'indemnité n'est jamais inférieure à celle du droit actuel. -/
+
+/-- info: 'Prouvhommes.coefficient_ge_loi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coefficient_ge_loi
+
+/-! Le droit actuel est abusable : deux contrats de 10 ans coûtent moins qu'une carrière de 20 ans. -/
+
+/-- info: 'Prouvhommes.droitActuel_abusable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms droitActuel_abusable
 
 /-! ## Rupture (P1, P3, P4, P8, P9, P9 bis) -/
 
@@ -90,7 +123,7 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.fin_justifiee' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms fin_justifiee
 
-/-! Un licenciement après l'essai laisse au moins la durée d'essai plus le préavis à la fin de l'essai (60 jours pour l'essai par défaut), quels que soient l'accord d'entreprise et le contrat. -/
+/-! Un licenciement après l'essai laisse au moins la durée d'essai plus le préavis à la fin de l'essai (38 jours pour l'essai par défaut), quels que soient l'accord d'entreprise et le contrat. -/
 
 /-- info: 'Prouvhommes.duree_minimale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms duree_minimale
@@ -127,7 +160,7 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.accord_domine_licenciement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms accord_domine_licenciement
 
-/-! Un licenciement reçu au jour 364 finit au jour 423, reçu au jour 365 il finit au jour 425 (31 jours plus tard avec les anciens paliers). -/
+/-! Un licenciement reçu au jour 364 finit au jour 393, reçu au jour 365 il finit au jour 395 (31 jours plus tard avec les anciens paliers). -/
 
 /-- info: 'Prouvhommes.continuite_preavis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms continuite_preavis

@@ -4,7 +4,7 @@
 // month's weight.
 
 import { params } from "../lib/params.js";
-import { referenceSalary, severancePay } from "../lib/p6.js";
+import { firstDayOfMonths, historyMonths, referenceSalary, severancePay } from "../lib/p6.js";
 import { sub, mul, div, pow, ONE, toNumber } from "../lib/rational.js";
 import { euros, eurosOfRational, parseEuros, seniority } from "../lib/format.js";
 
@@ -56,11 +56,15 @@ ${
 
   function render() {
     const p = params.p6;
-    seniorityInput.max = String(p.saturationMonths); // clamps the value
+    const maxMonths = historyMonths(p.saturationDays);
+    seniorityInput.max = String(maxMonths); // clamps the value
     const pct = Number(lastInput.value); // last salary, in % of the usual one
     const last = (usual * BigInt(pct)) / 100n;
     const delta = last - usual;
     const m = Number(seniorityInput.value);
+    // Seniority in days at which `m` months are completed (the severance
+    // counts days, the salary history months).
+    const days = firstDayOfMonths(m);
     const months = Math.max(2, m);
     const base = Array.from({ length: months - 1 }, () => usual);
 
@@ -69,12 +73,12 @@ ${
     lastInput.style.setProperty("--fill", `${pct / 2}%`);
     $('[data-out="seniority"]').textContent = seniority(m);
     seniorityInput.setAttribute("aria-valuetext", seniority(m));
-    seniorityInput.style.setProperty("--fill", `${((m - 1) / (p.saturationMonths - 1)) * 100}%`);
+    seniorityInput.style.setProperty("--fill", `${((m - 1) / (maxMonths - 1)) * 100}%`);
 
     const srUsual = referenceSalary([...base, usual], p);
     const srNew = referenceSalary([...base, last], p);
-    const payUsual = severancePay([...base, usual], m, FIRED, p);
-    const payNew = severancePay([...base, last], m, FIRED, p);
+    const payUsual = severancePay([...base, usual], days, FIRED, p);
+    const payNew = severancePay([...base, last], days, FIRED, p);
     const sign = (c) => (c > 0n ? "+" : "");
 
     $('[data-out="delta"]').textContent = `${sign(delta)}${euros(delta)}`;

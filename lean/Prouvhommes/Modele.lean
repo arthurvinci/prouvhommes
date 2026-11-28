@@ -14,7 +14,7 @@ valeurs légales. Ici, on assemble tout en **une seule exécution** :
   l'indemnité de rupture (`Indemnite.lean`).
 
 Un `Scenario` décrit une relation de travail complète ; `Scenario.issue` en
-donne l'issue : cause, dernier jour, ancienneté, indemnité.
+donne l'issue : cause, dernier jour, indemnité.
 
 Seuls des théorèmes qui traversent les modules ont leur place ici. Ce sont
 eux qui révèlent les effets que personne n'a écrits :
@@ -86,9 +86,9 @@ structure Scenario (I : Interpretation) where
 /-- L'issue d'une relation de travail terminée. -/
 structure Issue where
   cause : CauseFin
+  /-- Dernier jour du contrat ; c'est aussi l'ancienneté, en jours, sur laquelle
+  se calcule l'indemnité. -/
   dernierJour : Jour
-  /-- Ancienneté au dernier jour, en mois révolus. -/
-  anciennete : Mois
   /-- Indemnité de rupture versée, en centimes. -/
   indemnite : Centimes
   deriving DecidableEq, Repr
@@ -108,8 +108,8 @@ def historique (m : Mois) : List MoisTravaille := (List.range m).map s.mois
 
 /-- L'issue d'une relation terminée à la date `j` pour la cause `c`. -/
 def issueDe (c : CauseFin) (j : Jour) : Issue :=
-  { cause := c, dernierJour := j, anciennete := moisRevolus j,
-    indemnite := indemniteRupture (s.historique (moisRevolus j)) (moisRevolus j) c }
+  { cause := c, dernierJour := j,
+    indemnite := indemniteRupture (s.historique (moisRevolus j)) j c }
 
 /-- L'issue de la relation, si elle est terminée. -/
 def issue : Option Issue :=
@@ -135,7 +135,7 @@ variable {I : Interpretation}
 /-- **Durée minimale, toutes conventions confondues.** Quels que soient
 l'accord d'entreprise et le contrat, un licenciement ordinaire intervient au
 plus tôt « durée d'essai + préavis légal à la fin de l'essai » après le début
-du contrat : 60 jours avec l'essai de 30 jours par défaut. -/
+du contrat : 38 jours avec l'essai de 30 jours par défaut. -/
 theorem duree_minimale_scenario (s : Scenario I) {i : Issue} (h : s.issue = some i)
     (hc : i.cause = .resiliationOrdinaire .employeur) :
     s.contratApplicable.dureeEssai + preavis s.contratApplicable.dureeEssai ≤ i.dernierJour := by
@@ -168,7 +168,7 @@ theorem demission_sans_duree_minimale :
       i.cause = .resiliationOrdinaire .salarie ∧
       i.dernierJour < s.contratApplicable.dureeEssai + preavis s.contratApplicable.dureeEssai :=
   ⟨scenarioDemissionImmediate,
-    ⟨.resiliationOrdinaire .salarie, 30, 0, 0⟩, by decide +kernel, rfl, by decide⟩
+    ⟨.resiliationOrdinaire .salarie, 30, 0⟩, by decide +kernel, rfl, by decide⟩
 
 /-- **L'accord écrit domine le licenciement, pour l'employeur.** Dans toute
 relation qui se termine par un licenciement ordinaire, remplacer la
@@ -220,12 +220,12 @@ def scenarioLicenciement (j : ℕ) : Scenario interpretationVide :=
     evenements := joursQuiPassent j ++ [.notification .employeur] ++ joursQuiPassent 100 }
 
 /-- **Continuité du préavis.** Un licenciement reçu au jour 364 finit au jour
-423, reçu au jour 365 il finit au jour 425. Avec l'ancienne version à paliers
+393, reçu au jour 365 il finit au jour 395. Avec l'ancienne version à paliers
 (30 jours la première année, 60 ensuite), le second finissait 31 jours après
 le premier. Le cas général est `fin_preavis_succ`. -/
 theorem continuite_preavis :
-    ((scenarioLicenciement 364).issue.map Issue.dernierJour) = some 423 ∧
-      ((scenarioLicenciement 365).issue.map Issue.dernierJour) = some 425 := by
+    ((scenarioLicenciement 364).issue.map Issue.dernierJour) = some 393 ∧
+      ((scenarioLicenciement 365).issue.map Issue.dernierJour) = some 395 := by
   constructor <;> decide +kernel
 
 end Prouvhommes

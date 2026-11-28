@@ -4,11 +4,11 @@ import {
   LAW_PARAMS,
   coefficient,
   currentLawCoefficient,
+  curveShape,
   SUSPENDED,
   activityMass,
   referenceSalary,
   severancePay,
-  smoothstep,
 } from "./p6.js";
 
 const fired = { kind: "ordinaryTermination", party: "employer" };
@@ -30,24 +30,51 @@ describe("rational", () => {
   });
 });
 
-// Same values as the `example`s at the end of lean/Prouvhommes/Indemnite.lean.
+// Same values as the `example`s in lean/Prouvhommes/Indemnite.lean.
 describe("P6 matches the Lean examples", () => {
   test.each([
-    [12, q(87, 2000)],
-    [60, q(15, 16)],
-    [120, q(3)],
-    [180, q(81, 16)],
-    [300, q(6)],
-  ])("coefficient %i", (m, expected) => {
-    expect(eq(coefficient(m), expected)).toBe(true);
+    [365, q(1, 3)],
+    [1825, q(5, 3)],
+    [3650, q(10, 3)],
+    [5475, q(5)],
+    [6570, q(35, 6)],
+    [9125, q(6)],
+  ])("coefficient %i", (j, expected) => {
+    expect(eq(coefficient(j), expected)).toBe(true);
   });
 
-  test("3,000 € for 10 years, dismissed: 9,000 €", () => {
-    expect(severancePay(repeat(120, 300000), 120, fired)).toBe(900000n);
+  test("3,000 € for 15 years, dismissed: 15,000 €", () => {
+    expect(severancePay(repeat(180, 300000), 5475, fired)).toBe(1500000n);
   });
 
-  test("smoothstep(1/2) = 1/2", () => {
-    expect(eq(smoothstep(q(1, 2)), q(1, 2))).toBe(true);
+  test("line and parabola meet at 5,840 days with the same value and slope", () => {
+    expect(eq(coefficient(5840), q(16, 3))).toBe(true);
+    const { a, slope } = curveShape();
+    expect(eq(a, q(5840))).toBe(true);
+    expect(eq(slope, q(1, 1095))).toBe(true);
+    // The parabola's first step after the junction is just under the line's.
+    expect(cmp(sub(coefficient(5841), coefficient(5840)), q(1, 1095)) < 0).toBe(true);
+  });
+});
+
+describe("non-abuse (NonAbus.lean)", () => {
+  // NonRotation: the cost per day, C(j)/j, never grows. Checked day by day.
+  test("coefficient_nonRotation: j·C(j+1) ≤ (j+1)·C(j)", () => {
+    for (let j = 1; j <= 7400; j++) {
+      expect(cmp(mul(q(j), coefficient(j + 1)), mul(q(j + 1), coefficient(j))) <= 0, `day ${j}`).toBe(true);
+    }
+  });
+
+  test("coefficient_ge_loi: never below current law up to 7,482 days, then below", () => {
+    for (let j = 0; j <= 7482; j++) {
+      expect(cmp(currentLawCoefficient(j), coefficient(j)) <= 0, `day ${j}`).toBe(true);
+    }
+    expect(cmp(currentLawCoefficient(7483), coefficient(7483)) > 0).toBe(true);
+  });
+
+  test("droitActuel_abusable: two 10-year contracts cost less than 20 years", () => {
+    expect(eq(add(currentLawCoefficient(3650), currentLawCoefficient(3650)), q(5))).toBe(true);
+    expect(eq(currentLawCoefficient(7300), q(35, 6))).toBe(true);
   });
 });
 
@@ -113,7 +140,7 @@ describe("P6 properties", () => {
       const recent = repeat(59 + rand(40), 100000 + rand(900000));
       const x = BigInt(rand(800000));
       const delta = BigInt(rand(500000));
-      const m = rand(400);
+      const m = rand(400 * 30);
       const low = [...old, ...recent, x];
       const high = [...old, ...recent, x + delta];
       const shift = sub(referenceSalary(high), referenceSalary(low));
@@ -127,9 +154,10 @@ describe("P6 properties", () => {
   });
 
   test("current law, for comparison (charter §5)", () => {
-    expect(toFixed(currentLawCoefficient(12), 2)).toBe("0.25");
-    expect(toFixed(currentLawCoefficient(120), 2)).toBe("2.50");
-    expect(toFixed(currentLawCoefficient(240), 2)).toBe("5.83");
+    expect(toFixed(currentLawCoefficient(243), 2)).toBe("0.00");
+    expect(toFixed(currentLawCoefficient(365), 2)).toBe("0.25");
+    expect(toFixed(currentLawCoefficient(3650), 2)).toBe("2.50");
+    expect(toFixed(currentLawCoefficient(7300), 2)).toBe("5.83");
   });
 
   test("law parameters are frozen", () => {

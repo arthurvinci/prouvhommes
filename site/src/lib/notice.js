@@ -7,23 +7,20 @@ const div = (a, b) => Math.floor(a / b);
 
 /**
  * Notice in days for a notification received at seniority `j` (days):
- * ⌊min(7 + 23j/30, 30 + 6(j − 30)/67, 60 + 3(j − 365)/292, 90)⌋.
+ * ⌊min(7 + 23j/365, 30 + 3(j − 365)/146, 90)⌋.
  */
 export function notice(j) {
-  return Math.min(
-    Math.min(7 + div(23 * j, 30), 30 + div(6 * sub(j, 30), 67)),
-    Math.min(60 + div(3 * sub(j, 365), 292), 90),
-  );
+  return Math.min(Math.min(7 + div(23 * j, 365), 30 + div(3 * sub(j, 365), 146)), 90);
 }
 
 /** Last day of the contract when the notification is received on day `j`. */
 export const lastDay = (j) => j + notice(j);
 
-/** The points the curve goes through: [seniority, notice] in days. */
+/** The points the text names: [seniority, notice] in days. */
 export const NOTICE_POINTS = [
   [0, 7],
-  [30, 30],
-  [365, 60],
+  [365, 30],
+  [1825, 60],
   [3285, 90],
 ];
 

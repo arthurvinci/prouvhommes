@@ -3,9 +3,9 @@
 // view). Everything follows the live thresholds.
 
 import { params } from "../lib/params.js";
-import { coefficient, currentLawCoefficient, isSeveranceDue, severancePay } from "../lib/p6.js";
+import { coefficient, currentLawCoefficient, historyMonths, isSeveranceDue, severancePay } from "../lib/p6.js";
 import { toNumber } from "../lib/rational.js";
-import { decimal, euros, fraction, parseEuros, seniority } from "../lib/format.js";
+import { decimal, euros, fraction, parseEuros, seniorityDays } from "../lib/format.js";
 
 const CAUSES = [
   ["ordinaryTermination:employer", "Licenciement (résiliation ordinaire par l’employeur)"],
@@ -26,12 +26,15 @@ const NOT_DUE_NOTES = {
 };
 
 const SERIES = [
-  { key: "code", label: "Ce code", fn: (m) => coefficient(m, params.p6) },
+  { key: "code", label: "Ce code", fn: (j) => coefficient(j, params.p6) },
   { key: "current", label: "Droit actuel", fn: currentLawCoefficient },
 ];
 
 // The chart runs to 30 years at least, to compare with current law (no cap).
-const chartMonths = () => Math.max(360, params.p6.saturationMonths);
+// Seniority is in days, as in the text.
+const chartDays = () => Math.max(30 * 365, params.p6.saturationDays);
+// Seniorities of the values table, in years.
+const TABLE_YEARS = [1, 2, 5, 10, 15, 18, 20, 25];
 
 /**
  * `compact`: the calculator only, inside an article, with a link to the full
@@ -44,7 +47,7 @@ export function initSeverance(root, { compact = false, fullUrl } = {}) {
   <form class="sim-controls" novalidate>
     <div class="field">
       <label for="sim-seniority">Ancienneté</label>
-      <input id="sim-seniority" class="slider" type="range" min="0" max="240" step="1" value="120" />
+      <input id="sim-seniority" class="slider" type="range" min="0" max="7300" step="1" value="3650" />
       <output for="sim-seniority" data-out="seniority"></output>
     </div>
     <div class="field">
@@ -78,7 +81,7 @@ ${
     <tbody data-out="table"></tbody>
   </table>
 </div>
-<p class="note">Le simulateur suppose un salaire constant : le salaire de référence est alors égal au salaire. Pour un salaire qui varie, voir le simulateur <a href="/simulateurs/anti-manipulation/">anti-manipulation</a>. Droit actuel : articles L1234-9 et R1234-2 du code du travail (1/4 de mois par année jusqu’à 10 ans, 1/3 au-delà, dès 8 mois d’ancienneté).</p>`
+<p class="note">Le simulateur suppose un salaire constant : le salaire de référence est alors égal au salaire. Pour un salaire qui varie, voir le simulateur <a href="/simulateurs/anti-manipulation/">anti-manipulation</a>. Droit actuel : articles L1234-9 et R1234-2 du code du travail (1/4 de mois par année jusqu’à 10 ans, 1/3 au-delà, dès 8 mois d’ancienneté). Jusqu’à 20,5 ans d’ancienneté, ce code donne chaque jour au moins le droit actuel (<code>coefficient_ge_loi</code>).</p>`
 }`;
 
   const $ = (sel) => root.querySelector(sel);
@@ -91,18 +94,18 @@ ${
   function render() {
     // Past the saturation the amount can't grow: the slider stops there
     // (setting max clamps the value).
-    const sat = params.p6.saturationMonths;
+    const sat = params.p6.saturationDays;
     seniorityInput.max = String(sat);
-    const m = Number(seniorityInput.value);
-    $('[data-out="seniority"]').textContent = m === sat ? `${seniority(m)}, plafond atteint` : seniority(m);
-    seniorityInput.setAttribute("aria-valuetext", seniority(m));
-    seniorityInput.style.setProperty("--fill", `${(m / sat) * 100}%`);
+    const j = Number(seniorityInput.value);
+    $('[data-out="seniority"]').textContent = j === sat ? `${seniorityDays(j)}, plafond atteint` : seniorityDays(j);
+    seniorityInput.setAttribute("aria-valuetext", seniorityDays(j));
+    seniorityInput.style.setProperty("--fill", `${(j / sat) * 100}%`);
 
     const [kind, party] = causeInput.value.split(":");
     const due = isSeveranceDue({ kind, party });
-    const history = Array.from({ length: Math.max(1, m) }, () => salary);
-    const pay = severancePay(history, m, { kind, party }, params.p6);
-    const coef = coefficient(m, params.p6);
+    const history = Array.from({ length: Math.max(1, historyMonths(j)) }, () => salary);
+    const pay = severancePay(history, j, { kind, party }, params.p6);
+    const coef = coefficient(j, params.p6);
     $('[data-out="amount"]').textContent = euros(pay);
     $('[data-out="detail"]').innerHTML =
       due
@@ -118,8 +121,8 @@ ${
       : (NOT_DUE_NOTES[kind] ?? NOT_DUE_NOTES.default);
     if (!due || compact) return;
 
-    $('[data-out="table"]').innerHTML = [12, 60, 120, 180, 240, 300]
-      .map((mm) => `<tr><th scope="row">${seniority(mm)}</th>${SERIES.map((s) => `<td>${decimal(s.fn(mm))}</td>`).join("")}</tr>`)
+    $('[data-out="table"]').innerHTML = TABLE_YEARS.map((y) => 365 * y)
+      .map((jj) => `<tr><th scope="row">${seniorityDays(jj)}</th>${SERIES.map((s) => `<td>${decimal(s.fn(jj))}</td>`).join("")}</tr>`)
       .join("");
     chart?.render();
   }
@@ -152,8 +155,11 @@ function buildChart(svg, tooltip, selected) {
   const iw = W - pad.left - pad.right;
   const ih = H - pad.top - pad.bottom;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  let maxMonths = chartMonths();
-  const x = (m) => pad.left + (m / maxMonths) * iw;
+  let maxDays = chartDays();
+  const x = (j) => pad.left + (j / maxDays) * iw;
+  // One point every STEP days is plenty for the drawing; the marker and the
+  // tooltip use the exact day.
+  const STEP = 5;
   let yMax = 8;
   const y = (v) => pad.top + ih - (v / yMax) * ih;
   const NS = "http://www.w3.org/2000/svg";
@@ -167,11 +173,11 @@ function buildChart(svg, tooltip, selected) {
   let values = {};
 
   function render() {
-    maxMonths = chartMonths();
+    maxDays = chartDays();
+    const days = Array.from({ length: Math.floor(maxDays / STEP) + 1 }, (_, i) => i * STEP);
+    if (days.at(-1) !== maxDays) days.push(maxDays);
     // Display only: exact values are converted to numbers for drawing.
-    values = Object.fromEntries(
-      SERIES.map((s) => [s.key, Array.from({ length: maxMonths + 1 }, (_, m) => toNumber(s.fn(m)))]),
-    );
+    values = Object.fromEntries(SERIES.map((s) => [s.key, days.map((j) => toNumber(s.fn(j)))]));
     const peak = Math.max(...Object.values(values).flat());
     yMax = Math.max(8, 2 * Math.ceil((peak + 0.5) / 2));
     svg.replaceChildren();
@@ -181,8 +187,8 @@ function buildChart(svg, tooltip, selected) {
       grid.append(el("line", { x1: pad.left, x2: pad.left + iw, y1: y(v), y2: y(v) }));
       grid.append(el("text", { x: pad.left - 8, y: y(v) + 4, "text-anchor": "end" }, String(v)));
     }
-    for (let yr = 0; yr <= maxMonths / 12; yr += 5) {
-      grid.append(el("text", { x: x(yr * 12), y: H - 10, "text-anchor": "middle" }, `${yr} ans`));
+    for (let yr = 0; yr <= maxDays / 365; yr += 5) {
+      grid.append(el("text", { x: x(yr * 365), y: H - 10, "text-anchor": "middle" }, `${yr} ans`));
     }
     svg.append(grid);
 
@@ -191,9 +197,9 @@ function buildChart(svg, tooltip, selected) {
 
     const labels = [];
     for (const s of SERIES) {
-      const pts = values[s.key].map((v, m) => `${x(m).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+      const pts = values[s.key].map((v, i) => `${x(days[i]).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
       svg.append(el("polyline", { class: `series series-${s.key}`, points: pts }));
-      labels.push({ s, y: y(values[s.key][maxMonths]) });
+      labels.push({ s, y: y(values[s.key].at(-1)) });
     }
     // Direct labels at the right end, nudged apart so they never collide.
     labels.sort((a, b) => a.y - b.y);
@@ -202,8 +208,8 @@ function buildChart(svg, tooltip, selected) {
       svg.append(el("text", { class: `direct-label label-${s.key}`, x: pad.left + iw + 8, y: ly + 4 }, s.label));
     }
 
-    const m = selected();
-    svg.append(el("circle", { class: "marker", cx: x(m), cy: y(values.code[m]), r: 5 }));
+    const j = selected();
+    svg.append(el("circle", { class: "marker", cx: x(j), cy: y(toNumber(SERIES[0].fn(j))), r: 5 }));
 
     const hit = el("rect", { class: "hit", x: pad.left, y: pad.top, width: iw, height: ih });
     const cross = el("line", { class: "crosshair", y1: pad.top, y2: pad.top + ih, visibility: "hidden" });
@@ -211,15 +217,15 @@ function buildChart(svg, tooltip, selected) {
     hit.addEventListener("pointermove", (e) => {
       const box = svg.getBoundingClientRect();
       const px = ((e.clientX - box.left) / box.width) * W;
-      const mm = Math.round(Math.min(maxMonths, Math.max(0, ((px - pad.left) / iw) * maxMonths)));
-      cross.setAttribute("x1", x(mm));
-      cross.setAttribute("x2", x(mm));
+      const jj = Math.round(Math.min(maxDays, Math.max(0, ((px - pad.left) / iw) * maxDays)));
+      cross.setAttribute("x1", x(jj));
+      cross.setAttribute("x2", x(jj));
       cross.setAttribute("visibility", "visible");
       tooltip.hidden = false;
-      tooltip.innerHTML = `<strong>${seniority(mm)}</strong>${SERIES.map(
-        (s) => `<span data-series="${s.key}"><span class="swatch" aria-hidden="true"></span>${s.label} : ${decimal(s.fn(mm))} mois</span>`,
+      tooltip.innerHTML = `<strong>${seniorityDays(jj)}</strong>${SERIES.map(
+        (s) => `<span data-series="${s.key}"><span class="swatch" aria-hidden="true"></span>${s.label} : ${decimal(s.fn(jj))} mois</span>`,
       ).join("")}`;
-      const left = (x(mm) / W) * box.width;
+      const left = (x(jj) / W) * box.width;
       tooltip.style.left = `${Math.min(left + 12, box.width - tooltip.offsetWidth - 4)}px`;
     });
     hit.addEventListener("pointerleave", () => {

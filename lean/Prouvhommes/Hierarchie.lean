@@ -293,12 +293,12 @@ example : applicable dispDureeEssai { accord := some 60, contrat := some 15 } = 
 /-- Contrat à 120 jours : réduit à 90. -/
 example : applicable dispDureeEssai { contrat := some 120 } = 90 := by decide
 
-/-- Préavis de l'employeur au jour 800 : 64 jours légaux, accord à 75, contrat
+/-- Préavis de l'employeur au jour 800 : 38 jours légaux, accord à 75, contrat
 à 45 : le plus favorable, 75. -/
 example : applicable (dispPreavisEmployeur 800) { accord := some 75, contrat := some 45 } = 75 := by
   decide
 
-/-- Préavis du salarié au jour 800 : 64 jours légaux, contrat à 90 (sans
+/-- Préavis du salarié au jour 800 : 38 jours légaux, contrat à 90 (sans
 effet), accord à 30 : 30. -/
 example : applicable (dispPreavisSalarie 800) { accord := some 30, contrat := some 90 } = 30 := by
   decide

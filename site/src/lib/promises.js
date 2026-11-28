@@ -6,8 +6,8 @@
 // ("checked"), which is not a proof. Never a green tick for a variant.
 
 import { q, cmp, mul, sub, div, pow, eq, ONE, toNumber } from "./rational.js";
-import { activityMass, referenceSalary, severancePay } from "./p6.js";
-import { euros, eurosOfRational, seniority } from "./format.js";
+import { activityMass, coefficient, currentLawCoefficient, historyMonths, referenceSalary, severancePay } from "./p6.js";
+import { euros, eurosOfRational, seniorityDays } from "./format.js";
 
 const FIRED = { kind: "ordinaryTermination", party: "employer" };
 const SALARY = 300000n; // 3 000 €
@@ -28,13 +28,13 @@ export function checkPromise(name, p) {
 const CHECKS = {
   // T-PLAFOND: never more than 6 months of reference salary.
   indemniteRupture_le_plafond(p) {
-    const m = p.saturationMonths;
-    const pay = severancePay(repeat(m, SALARY), m, FIRED, p);
+    const j = p.saturationDays;
+    const pay = severancePay(repeat(historyMonths(j), SALARY), j, FIRED, p);
     const bound = 6n * SALARY;
     if (pay > bound) {
       return {
         state: "broken",
-        text: `Rompue. Contre-exemple : après ${seniority(m)} à 3 000 € par mois, l’indemnité est de ${euros(pay)}, au-delà de 6 mois de salaire (${euros(bound)}).`,
+        text: `Rompue. Contre-exemple : après ${seniorityDays(j)} à 3 000 € par mois, l’indemnité est de ${euros(pay)}, au-delà de 6 mois de salaire (${euros(bound)}).`,
       };
     }
     const cap = p.capMonths.n;
@@ -73,18 +73,18 @@ const CHECKS = {
         text: `Tenue : après 5 ans à temps plein, une baisse de Δ du dernier salaire coûte au plus ${pct(slope)} de Δ, sous la borne de 3Δ/11 (${pct(q(3, 11))}).`,
       };
     }
-    const m = p.saturationMonths;
+    const j = p.saturationDays;
     const base = repeat(59, SALARY);
     // Large enough for the excess (slope − 3/11)·Δ to beat the 1-cent slack.
     let delta = SALARY;
     for (;;) {
-      const low = severancePay([...base, SALARY], m, FIRED, p);
-      const high = severancePay([...base, SALARY + delta], m, FIRED, p);
+      const low = severancePay([...base, SALARY], j, FIRED, p);
+      const high = severancePay([...base, SALARY + delta], j, FIRED, p);
       const loss = high - low;
       if (11n * loss >= 3n * delta + 11n) {
         return {
           state: "broken",
-          text: `Rompue. Contre-exemple : après 5 ans à temps plein et ${seniority(m)} d’ancienneté, baisser le dernier salaire de ${euros(delta)} fait perdre ${euros(loss)} d’indemnité, plus que la borne 3Δ/11 + 0,01 € (${euros((3n * delta) / 11n + 1n)}).`,
+          text: `Rompue. Contre-exemple : après 5 ans à temps plein et ${seniorityDays(j)} d’ancienneté, baisser le dernier salaire de ${euros(delta)} fait perdre ${euros(loss)} d’indemnité, plus que la borne 3Δ/11 + 0,01 € (${euros((3n * delta) / 11n + 1n)}).`,
         };
       }
       delta *= 10n;
@@ -117,18 +117,55 @@ const CHECKS = {
     text: "Ne dépend d’aucun seuil : elle reste prouvée.",
   }),
 
-  // Monotone in seniority: checked month by month over 50 years.
+  // Monotone in seniority: checked day by day over 50 years.
   indemnite_mono_anciennete(p) {
     let prev = 0n;
-    for (let m = 0; m <= 600; m++) {
-      const pay = severancePay([SALARY], m, FIRED, p);
+    for (let j = 0; j <= 50 * 365; j++) {
+      const pay = severancePay([SALARY], j, FIRED, p);
       if (pay < prev) {
-        return { state: "broken", text: `Rompue entre ${seniority(m - 1)} et ${seniority(m)}.` };
+        return { state: "broken", text: `Rompue entre ${seniorityDays(j - 1)} et ${seniorityDays(j)}.` };
       }
       prev = pay;
     }
-    return { state: "checked", text: "Vérifiée par le calcul, mois par mois, de 0 à 50 ans d’ancienneté." };
+    return { state: "checked", text: "Vérifiée par le calcul, jour par jour, de 0 à 50 ans d’ancienneté." };
+  },
+
+  // Non-rotation: the cost per day C(j)/j never grows. For consecutive days,
+  // j·C(j+1) ≤ (j+1)·C(j), checked up to just past the cap.
+  coefficient_nonRotation(p) {
+    const j = firstRotationBreak(p);
+    if (j !== null) {
+      return { state: "broken", text: `Rompue : garder un salarié ${seniorityDays(j + 1)} coûte plus cher par jour que ${seniorityDays(j)}.` };
+    }
+    return { state: "checked", text: "Tenue : la courbe reste une droite puis une parabole, concave depuis zéro ; vérifiée par le calcul, jour par jour." };
+  },
+
+  // Non-fractionation follows from non-rotation (nonRotation_nonFractionnable).
+  coefficient_nonFractionnable(p) {
+    const j = firstRotationBreak(p);
+    if (j !== null) {
+      return { state: "broken", text: `Plus garantie : la non-rotation est rompue à ${seniorityDays(j)}.` };
+    }
+    return { state: "checked", text: "Tenue : elle découle de la non-rotation, vérifiée par le calcul." };
+  },
+
+  // Never below current law, day by day, up to 7,482 days (20.5 years).
+  coefficient_ge_loi(p) {
+    for (let j = 0; j <= 7482; j++) {
+      if (cmp(coefficient(j, p), currentLawCoefficient(j)) < 0) {
+        return { state: "broken", text: `Rompue : à ${seniorityDays(j)}, l’indemnité passe sous celle du droit actuel.` };
+      }
+    }
+    return { state: "checked", text: "Tenue : vérifiée par le calcul, jour par jour, jusqu’à 7 482 jours." };
   },
 };
+
+/** First day j where j·C(j+1) > (j+1)·C(j), or null. */
+function firstRotationBreak(p) {
+  for (let j = 1; j <= p.saturationDays + 1; j++) {
+    if (cmp(mul(q(j), coefficient(j + 1, p)), mul(q(j + 1), coefficient(j, p))) > 0) return j;
+  }
+  return null;
+}
 
 const pct = (r) => `${(toNumber(r) * 100).toFixed(1).replace(".", ",")} %`;
