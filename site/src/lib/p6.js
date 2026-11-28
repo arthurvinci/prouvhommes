@@ -94,7 +94,8 @@ export const firstDayOfMonths = (months) => Math.ceil((365 * months) / 12);
  * is "employer" or "employee" for the first three.
  */
 export const isSeveranceDue = (cause) =>
-  (cause.kind === "ordinaryTermination" && cause.party === "employer") || cause.kind === "mutualAgreement";
+  ((cause.kind === "trialTermination" || cause.kind === "ordinaryTermination") && cause.party === "employer") ||
+  cause.kind === "mutualAgreement";
 
 /** indemniteRupture: severance actually paid, in cents, for a seniority in days. */
 export const severancePay = (history, days, cause, params = LAW_PARAMS) =>

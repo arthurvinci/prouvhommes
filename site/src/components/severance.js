@@ -10,7 +10,8 @@ import { decimal, euros, fraction, parseEuros, seniorityDays } from "../lib/form
 const CAUSES = [
   ["ordinaryTermination:employer", "Licenciement (résiliation ordinaire par l’employeur)"],
   ["ordinaryTermination:employee", "Démission"],
-  ["trialTermination:employer", "Rupture pendant la période d’essai"],
+  ["trialTermination:employer", "Rupture pendant l’essai par l’employeur"],
+  ["trialTermination:employee", "Rupture pendant l’essai par le salarié"],
   ["immediateTermination:employer", "Résiliation immédiate pour juste motif"],
   ["mutualAgreement:", "Accord écrit des parties"],
   ["death:", "Décès du salarié"],
@@ -108,7 +109,7 @@ ${
     $('[data-out="detail"]').innerHTML =
       due
         ? `${decimal(coef)} mois de salaire de référence${coef.d === 1n ? "" : ` (exactement ${fraction(coef)})`}. Calcul : ⌊ ${euros(salary)} × ${fraction(coef)} ⌋, arrondi une seule fois, au centime inférieur.`
-        : "Pas d’indemnité : elle n’est due qu’en cas de licenciement ordinaire ou d’accord écrit (I et III).";
+        : "Pas d’indemnité : elle n’est due qu’en cas de rupture par l’employeur, pendant l’essai ou par licenciement, ou d’accord écrit (I et III).";
 
     // Nothing to plot when no severance is due: every curve would be 0.
     for (const el of root.querySelectorAll("[data-due-only]")) el.hidden = !due;
