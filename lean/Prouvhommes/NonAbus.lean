@@ -102,9 +102,11 @@ référence différents `srᵢ`, la non-rotation donne encore
 
 Le non-fractionnement en découle si le salaire de référence de la carrière
 entière est la moyenne des `srᵢ` pondérée par la durée. Ce n'est **pas** le
-cas du salaire de référence actuel (`SalaireReference.lean`), qui pondère
+cas du salaire de référence du code (`SalaireReference.lean`), qui pondère
 davantage les mois récents : avec un salaire qui monte, une carrière découpée
-peut coûter moins cher qu'une carrière entière. -/
+peut coûter un peu moins cher qu'une carrière entière. C'est une limite
+assumée (charte, P6 et M9) : le non-fractionnement n'est garanti que pour un
+salaire constant d'un contrat à l'autre (`coefficient_nonFractionnable`). -/
 theorem nonFractionnable_salaires {I : Jour → ℚ} (h0 : I 0 = 0) (hI : NonRotation I)
     (l : List (ℚ × Jour)) (hl : ∀ p ∈ l, 0 ≤ p.1) :
     I (l.map (·.2)).sum * (l.map (fun p => p.1 * (p.2 : ℚ))).sum

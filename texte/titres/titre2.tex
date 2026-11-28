@@ -84,7 +84,8 @@ est une notion ouverte, appréciée par le juge.
 
 \article[absolue]{Accord écrit et décès}\label{art:accord-deces}
 I. --- Les parties peuvent mettre fin au contrat d'un commun accord, par écrit,
-sans préavis.
+sans préavis. Le salarié a droit à l'indemnité de rupture
+(article~\ref{art:indemnite}).
 
 II. --- Le contrat prend fin de plein droit au décès du salarié.
 \lean{CauseFin.accordCommun}
@@ -120,8 +121,8 @@ masse d'activité. Il est nul si la masse d'activité est nulle.
 \theoreme{salaireReference_mois_proche}
 
 \article[relative]{Indemnité de rupture}\label{art:indemnite}
-I. --- En cas de résiliation ordinaire du contrat par l'employeur, le
-salarié a droit à une indemnité de rupture.
+I. --- En cas de résiliation ordinaire du contrat par l'employeur ou d'accord
+écrit des parties, le salarié a droit à une indemnité de rupture.
 
 II. --- Le montant de l'indemnité est
 \[
@@ -145,12 +146,13 @@ jusqu'au plafond de six mois, atteint après vingt ans.
 
 III. --- L'indemnité n'est due ni en cas de démission, ni en cas de rupture
 pendant la période d'essai, ni en cas de résiliation immédiate pour juste motif,
-ni en cas d'accord écrit des parties ou de décès du salarié.
+ni en cas de décès du salarié.
 \lean{indemniteRupture}
 \theoreme{indemniteRupture_le_plafond}
 \theoreme{indemnite_applicable_le_plafond}
 \theoreme{indemniteRupture_manipulation}
 \theoreme{indemniteRupture_eq_zero}
+\theoreme{indemniteRupture_accord}
 \theoreme{indemnite_mono_anciennete}
 \theoreme{indemnite_saut_quotidien}
 \theoreme{indemnite_ge_legal}

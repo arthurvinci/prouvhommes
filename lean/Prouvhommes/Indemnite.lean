@@ -226,13 +226,16 @@ theorem indemnite_saut_quotidien {sr : ℚ} (hsr : 0 ≤ sr) (j : Jour) :
 
 /-! ## Cas où l'indemnité est due -/
 
-/-- L'indemnité n'est due qu'en cas de résiliation ordinaire par l'employeur (P6). -/
+/-- L'indemnité est due en cas de résiliation ordinaire par l'employeur et
+d'accord écrit des parties (P6). Sans ce plancher, l'accord écrit serait pour
+l'employeur la voie la moins chère pour mettre fin au contrat (M9). -/
 def indemniteDue : CauseFin → Bool
   | .resiliationOrdinaire .employeur => true
+  | .accordCommun => true
   | _ => false
 
 theorem indemniteDue_iff (c : CauseFin) :
-    indemniteDue c = true ↔ c = .resiliationOrdinaire .employeur := by
+    indemniteDue c = true ↔ c = .resiliationOrdinaire .employeur ∨ c = .accordCommun := by
   cases c with
   | ruptureEssai p => simp [indemniteDue]
   | resiliationOrdinaire p => cases p <;> simp [indemniteDue]
@@ -247,14 +250,23 @@ def indemniteRupture (h : List MoisTravaille) (j : Jour) (c : CauseFin) : Centim
   if indemniteDue c then indemnite (salaireReference h) j else 0
 
 /-- Pas d'indemnité en cas de démission, de rupture d'essai, de résiliation
-immédiate pour juste motif, d'accord écrit ou de décès. -/
+immédiate pour juste motif ou de décès. -/
 theorem indemniteRupture_eq_zero {c : CauseFin} (hc : c ≠ .resiliationOrdinaire .employeur)
-    (h : List MoisTravaille) (j : Jour) : indemniteRupture h j c = 0 := by
+    (hc' : c ≠ .accordCommun) (h : List MoisTravaille) (j : Jour) :
+    indemniteRupture h j c = 0 := by
   have : indemniteDue c = false := by
     cases hd : indemniteDue c
     · rfl
-    · exact absurd ((indemniteDue_iff c).1 hd) hc
+    · exact absurd ((indemniteDue_iff c).1 hd) (by tauto)
   simp [indemniteRupture, this]
+
+/-- **Plancher de l'accord écrit.** Un accord écrit verse la même indemnité
+qu'un licenciement prenant fin le même jour : il ne permet pas à l'employeur
+d'éviter l'indemnité (M9). Un accord ou le contrat peut prévoir plus
+(`indemnite_ge_legal`). -/
+theorem indemniteRupture_accord (h : List MoisTravaille) (j : Jour) :
+    indemniteRupture h j .accordCommun = indemniteRupture h j (.resiliationOrdinaire .employeur) := by
+  simp [indemniteRupture, indemniteDue]
 
 /-- **T-PLAFOND.** L'indemnité légale de rupture ne dépasse jamais 6 mois de
 salaire de référence, quelle que soit la cause de la fin. Un accord ou le

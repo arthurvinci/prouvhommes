@@ -115,12 +115,19 @@ describe("P6 properties", () => {
     expect(cmp(shift, q(20)) < 0).toBe(true);
   });
 
-  test("no severance unless the employer terminates ordinarily", () => {
+  test("a written agreement pays what a dismissal would (indemniteRupture_accord)", () => {
+    const h = repeat(120, 300000);
+    expect(severancePay(h, 3650, { kind: "mutualAgreement" })).toBe(severancePay(h, 3650, fired));
+    expect(severancePay(h, 3650, { kind: "mutualAgreement" })).toBeGreaterThan(0n);
+  });
+
+  test("no severance unless the employer terminates ordinarily or by agreement", () => {
     const h = repeat(120, 300000);
     for (const cause of [
       { kind: "ordinaryTermination", party: "employee" },
       { kind: "trialTermination", party: "employer" },
       { kind: "immediateTermination", party: "employer" },
+      { kind: "death" },
     ]) {
       expect(severancePay(h, 120, cause)).toBe(0n);
     }

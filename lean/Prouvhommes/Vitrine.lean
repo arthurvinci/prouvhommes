@@ -69,7 +69,7 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.salaireReference_mois_proche' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms salaireReference_mois_proche
 
-/-! Pas d'indemnité hors licenciement ordinaire. -/
+/-! Pas d'indemnité hors licenciement ordinaire et accord écrit. -/
 
 /-- info: 'Prouvhommes.indemniteRupture_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms indemniteRupture_eq_zero
@@ -155,10 +155,15 @@ namespace Prouvhommes
 
 /-! ## Modèle composé : conventions, rupture et indemnité ensemble -/
 
-/-! Pour l'employeur, faire signer un accord écrit au lieu de licencier met fin au contrat plus tôt, sans préavis ni indemnité. -/
+/-! Faire signer un accord écrit au lieu de licencier met fin au contrat plus tôt, mais l'accord verse l'indemnité d'un licenciement prenant fin le même jour. -/
 
-/-- info: 'Prouvhommes.accord_domine_licenciement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms accord_domine_licenciement
+/-- info: 'Prouvhommes.accord_paie_licenciement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms accord_paie_licenciement
+
+/-! Un accord écrit verse la même indemnité qu'un licenciement prenant fin le même jour. -/
+
+/-- info: 'Prouvhommes.indemniteRupture_accord' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms indemniteRupture_accord
 
 /-! Un licenciement reçu au jour 364 finit au jour 393, reçu au jour 365 il finit au jour 395 (31 jours plus tard avec les anciens paliers). -/
 
