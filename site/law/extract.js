@@ -2,7 +2,7 @@
 // The site never copies article metadata by hand: numbers, titles,
 // imperativeness levels, Lean references and proof status all come from here.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -13,6 +13,7 @@ import { join } from "node:path";
  *   doc: string | null, source: string,
  *   parent: { name: string, kind: string, header: string } | null }} LeanDecl
  * @typedef {{ name: string, summary: string | null, section: string | null }} ShowcaseEntry
+ * @typedef {{ label: string, body: string, ahead: string | null }} Motif
  */
 
 /** Reads the articles of texte/main.tex, in document order. */
@@ -148,12 +149,34 @@ export function readIntroduction(textDir) {
   }, []);
 }
 
+/**
+ * The explanatory memorandum, texte/motifs.tex: `\motif[note]{label}{text}`,
+ * one per article, keyed by the article's label. The optional note names a
+ * rule the explanation describes but the article does not contain yet.
+ * @returns {Map<string, Motif>}
+ */
+export function readMotifs(textDir) {
+  const path = join(textDir, "motifs.tex");
+  if (!existsSync(path)) return new Map();
+  const src = stripComments(readFileSync(path, "utf8"));
+  const motifs = new Map();
+  for (const m of src.matchAll(/\\motif(?:\[([^\]]*)\])?\{([^}]+)\}\{/g)) {
+    const start = m.index + m[0].length;
+    const end = closingBrace(src, start);
+    if (end < 0) throw new Error(`texte/motifs.tex: unclosed \\motif{${m[2]}}`);
+    if (motifs.has(m[2])) throw new Error(`texte/motifs.tex: two motifs for ${m[2]}`);
+    motifs.set(m[2], { label: m[2], body: src.slice(start, end).trim(), ahead: m[1]?.trim() || null });
+  }
+  return motifs;
+}
+
 export function readLaw(repoRoot) {
   const articles = readArticles(join(repoRoot, "texte"));
   const decls = readLeanDecls(join(repoRoot, "lean"));
   const showcase = readShowcase(join(repoRoot, "lean"));
   const introduction = readIntroduction(join(repoRoot, "texte"));
-  return { articles, decls, showcase, introduction };
+  const motifs = readMotifs(join(repoRoot, "texte"));
+  return { articles, decls, showcase, introduction, motifs };
 }
 
 export const slugify = (s) =>
@@ -166,6 +189,17 @@ export const slugify = (s) =>
 
 function stripComments(tex) {
   return tex.replace(/(^|[^\\])%.*$/gm, "$1");
+}
+
+/** Index of the `}` closing the group opened just before `start`, or -1. */
+function closingBrace(tex, start) {
+  let depth = 1;
+  for (let i = start; i < tex.length; i++) {
+    if (tex[i] === "\\") i++;
+    else if (tex[i] === "{") depth++;
+    else if (tex[i] === "}" && --depth === 0) return i;
+  }
+  return -1;
 }
 
 function macroArgs(tex, name) {

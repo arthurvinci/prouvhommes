@@ -30,7 +30,7 @@ Une page d'accueil, puis quatre onglets.
 |---|---|---|
 | Accueil | `/` | Accroche, quatre portes d'entrée (une par onglet), quelques promesses choisies à la main |
 | Le code | `/code/` | Sommaire par titre : niveau d'impérativité et état de la formalisation de chaque article |
-| — un article | `/code/<label>/` | Les deux faces, les garanties, le simulateur lié en version courte, articles voisins. L'adresse vient du `\label` (`art:indemnite` → `/code/indemnite/`), elle survit à la renumérotation |
+| — un article | `/code/<label>/` | Les deux faces, « Pourquoi cet article ? » (`texte/motifs.tex`), les garanties, le simulateur lié en version courte, articles voisins. L'adresse vient du `\label` (`art:indemnite` → `/code/indemnite/`), elle survit à la renumérotation |
 | — texte intégral | `/code/texte-integral/` | Tous les articles à la suite, et le PDF |
 | Promesses | `/promesses/` | Compteurs, puis chaque théorème une seule fois, avec les articles qui le citent ; enfin, sous « Propriétés de l'ensemble », les théorèmes de la vitrine qu'aucun article ne cite (modèle composé) |
 | Simulateurs | `/simulateurs/`, `/simulateurs/<nom>/` | Chaque simulateur en version complète, avec ses seuils modifiables |
@@ -65,6 +65,6 @@ Valeurs indicatives, à vérifier au contraste (WCAG AA) pendant l'implémentati
 - **Vanilla + Vite**, site statique dans `site/`, déployé par Vercel (aperçu sur chaque PR). Fonctionnalités natives (popover ancré, container queries, Highlight API, `color-scheme` piloté par `<meta>`), selon la Modern Web Guidance.
 - **Calcul exact** (M5) : rationnels en `BigInt`, un seul arrondi final au centime inférieur, comme en Lean. Jamais de flottants pour un montant affiché.
 - **Langue** : les textes du site sont en français ; le code est en anglais (identifiants, commentaires, classes CSS, jetons).
-- **Contenu lu à la source** (`site/law/`) : au build, le site lit `texte/` (numéro, titre, impérativité, `\lean`, `\theoreme` de chaque article) et `lean/` (source et docstring des déclarations ; statut « prouvé » pour les théorèmes épinglés dans `Vitrine.lean`). Rien n'est recopié à la main.
+- **Contenu lu à la source** (`site/law/`) : au build, le site lit `texte/` (numéro, titre, impérativité, `\lean`, `\theoreme` de chaque article), l’exposé des motifs (`texte/motifs.tex`, une entrée par `\label` ; une note `\motif[…]` signale une explication en avance sur le texte, affichée comme telle) et `lean/` (source et docstring des déclarations ; statut « prouvé » pour les théorèmes épinglés dans `Vitrine.lean`). Rien n'est recopié à la main.
 - **Articles annotés** (`site/law/enriched.js`) : pour les articles interactifs, une copie du texte avec les liens droit ↔ Lean, les seuils vivants et les notions ouvertes. Le build avertit si le LaTeX de l'article change. Les autres articles sont rendus tels quels depuis le LaTeX.
 - **Variantes** : les seuils modifiés passent dans l'URL (`/code/?plafond=7`), pour partager une variante. Une variante n'affiche jamais « prouvé » : soit un contre-exemple, soit « vérifiée par le calcul ».
