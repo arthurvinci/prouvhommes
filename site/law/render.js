@@ -141,6 +141,7 @@ export function renderArticle(a, law, warn, { standalone = false } = {}) {
   ${body}
 </section>
 ${renderFormalisation(a, decls)}
+${renderMotif(a, law, standalone)}
 ${a.theorems.length ? renderGuarantees(a, law, standalone) : ""}
 ${
   simulator
@@ -169,6 +170,32 @@ function renderFormalisation(a, decls) {
   <summary><span class="lean-dropdown-label">Formalisation Lean</span><span class="lean-dropdown-meta">${count} · ${files.map(escapeHtml).join(", ")}</span></summary>
   <div class="lean-dropdown-body">
     ${groups.map(renderDecl).join("\n")}
+  </div>
+</details>`;
+}
+
+/**
+ * « Pourquoi cet article ? » (texte/motifs.tex), after the formalisation:
+ * a section on the article's page, a closed dropdown in the full text.
+ * A motif ahead of the text says so before the reader trusts it.
+ */
+function renderMotif(a, law, standalone) {
+  const motif = a.label ? law.motifs?.get(a.label) : undefined;
+  if (!motif) return "";
+  const ahead = motif.ahead
+    ? `<p class="motif-ahead"><strong>En avance sur le texte.</strong> Cette explication décrit aussi une règle décidée qui n’est pas encore dans l’article : ${inlineLatex(motif.ahead, law)}.</p>`
+    : "";
+  const body = `${ahead}\n  ${latexToHtml(motif.body, law)}`;
+  if (standalone) {
+    return `<section class="motif" aria-labelledby="motif-${a.id}">
+  <h2 class="motif-title" id="motif-${a.id}">Pourquoi cet article ?</h2>
+  ${body}
+</section>`;
+  }
+  return `<details class="motif motif-dropdown">
+  <summary>Pourquoi cet article ?</summary>
+  <div class="motif-body">
+  ${body}
   </div>
 </details>`;
 }

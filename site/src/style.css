@@ -360,15 +360,15 @@ h1.article-title { font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.5rem); }
 .math-tex { font-size: 0.9rem; }
 
 /* Lean dropdowns (native <details>, so find-in-page reaches their content). */
-.lean-dropdown {
+.lean-dropdown, .motif-dropdown {
   max-width: var(--measure);
   margin: 0.5rem 0 0;
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: var(--paper-raised);
 }
-.law-article > .lean-dropdown { max-width: none; }
-.lean-dropdown > summary {
+.law-article > .lean-dropdown, .law-article > .motif-dropdown { max-width: none; }
+.lean-dropdown > summary, .motif-dropdown > summary {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -380,8 +380,8 @@ h1.article-title { font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.5rem); }
   font-size: 0.875rem;
   border-radius: 8px;
 }
-.lean-dropdown > summary::-webkit-details-marker { display: none; }
-.lean-dropdown > summary::before {
+.lean-dropdown > summary::-webkit-details-marker, .motif-dropdown > summary::-webkit-details-marker { display: none; }
+.lean-dropdown > summary::before, .motif-dropdown > summary::before {
   content: "›" / "";
   display: inline-block;
   width: 0.75rem;
@@ -389,8 +389,8 @@ h1.article-title { font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.5rem); }
   font-weight: 500;
   transition: rotate 0.2s;
 }
-.lean-dropdown[open] > summary::before { rotate: 90deg; }
-.lean-dropdown > summary:hover { background: color-mix(in oklab, var(--paper-raised), var(--ink) 4%); }
+.lean-dropdown[open] > summary::before, .motif-dropdown[open] > summary::before { rotate: 90deg; }
+.lean-dropdown > summary:hover, .motif-dropdown > summary:hover { background: color-mix(in oklab, var(--paper-raised), var(--ink) 4%); }
 .lean-dropdown-label { font-weight: 500; }
 .lean-dropdown-meta { color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.75rem; }
 .lean-dropdown-body {
@@ -465,6 +465,34 @@ h1.article-title { font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.5rem); }
 .lean-kw { color: var(--accent); }
 .lean-comment { color: var(--ink-soft); font-style: italic; }
 .empty { color: var(--ink-soft); font-style: italic; }
+
+/* Pourquoi cet article ? (texte/motifs.tex) ------------------------------- */
+
+.motif { margin-top: 1.5rem; }
+/* Commentary, not the norm: a step below the text of the law. */
+.motif p { margin: 0 0 1rem; max-width: var(--measure); text-wrap: pretty; font-size: 0.94em; }
+.motif p:last-child { margin-bottom: 0; }
+.motif-title {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 0.75rem;
+}
+.motif-dropdown { margin-top: 0.5rem; }
+.motif-dropdown > summary { font-weight: 500; }
+.motif-body { padding: 0.25rem 0.9rem 0.9rem; }
+/* Ahead of the text: dashed, like the other things the text does not settle yet. */
+.motif .motif-ahead {
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--ink-soft);
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.motif-ahead strong { color: var(--ink); font-weight: 500; }
 
 /* Guarantees -------------------------------------------------------------- */
 

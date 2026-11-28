@@ -1,0 +1,203 @@
+% =====================================================================
+% Exposé des motifs — Prouv'hommes
+% ---------------------------------------------------------------------
+% Une entrée par article, repérée par le \label de l'article.
+% Le site l'affiche dans une section « Pourquoi cet article ? » sous le
+% texte ; le PDF peut l'inclure en annexe.
+%
+% Rédigé le 28/11/2026 d'après les décisions D1 à D5 de
+% claude/plan-non-abus.md (projet claude.ai). Les explications décrivent
+% le texte tel qu'il sera après ces décisions, pas la v0.9.
+%
+% Convention : texte brut, paragraphes séparés par une ligne vide,
+% pas de mathématiques LaTeX, seuls \ref et \% sont utilisés.
+%
+% \motif[note]{label}{texte} : l'explication décrit une règle qui n'est
+% pas encore dans l'article ; la note la nomme, et le site l'affiche
+% (« En avance sur le texte »). Retirer la note quand le texte suit.
+% =====================================================================
+
+% ------------------------------- Titre I -----------------------------
+
+\motif{art:forme-unique}{
+Aujourd'hui, le marché du travail est coupé en deux : d'un côté des CDI très protégés, de l'autre des CDD et de l'intérim qui portent presque toute la flexibilité. Les plus jeunes et les moins qualifiés enchaînent les contrats courts sans jamais accéder au premier groupe.
+
+Ce code supprime cette frontière. Il n'existe qu'un seul contrat, sans date de fin. La protection ne dépend plus du type de contrat mais de l'ancienneté : plus on reste, plus le préavis et l'indemnité de rupture augmentent, progressivement et sans seuil.
+
+Une clause qui fixerait une date de fin est réputée non écrite. Il est donc impossible de recréer un CDD par le contrat.
+}
+
+\motif{art:ecrit}{
+L'écrit sert d'abord de preuve. Il fixe ce dont on aura besoin en cas de désaccord : qui sont les parties, depuis quand le contrat court, pour quel travail, quel salaire et combien d'heures.
+
+La liste est volontairement courte, comme en Suisse : le reste est laissé à la liberté des parties. Comme la disposition est relative, le contrat peut toujours en dire plus, jamais moins.
+}
+
+\motif[pas de nouvel essai en cas de réembauche par le même employeur ou le même groupe (décision D3)]{art:essai}{
+L'essai permet aux deux parties de vérifier que la collaboration fonctionne avant que la protection liée à l'ancienneté ne commence à s'accumuler.
+
+Trente jours par défaut suffisent pour la plupart des postes. L'entreprise ou le contrat peuvent l'adapter, mais jamais au-delà de 90 jours. Ce plafond est absolu pour empêcher un « essai perpétuel ».
+
+Pour la même raison, un salarié réembauché par le même employeur, ou par une entreprise du même groupe, ne repasse jamais d'essai.
+}
+
+% ------------------------------- Titre II ----------------------------
+
+\motif{art:causes}{
+Puisque le contrat n'a pas de date de fin, il faut dire exactement comment il peut se terminer. La liste est fermée : rupture pendant l'essai, résiliation ordinaire, résiliation immédiate pour juste motif, accord écrit, décès du salarié. Le simple passage du temps ne met jamais fin au contrat.
+
+Cette liste fermée permet aussi de vérifier mécaniquement que toute fin de contrat a une cause admise par le code.
+}
+
+\motif{art:delais}{
+Les mois n'ont pas tous la même longueur, et les règles fondées sur des mois ou des années civiles créent des effets de seuil et des litiges de calcul. Ce code compte tout en jours, avec une année de 365 jours.
+
+Pour l'indemnité de rupture, ce choix sert aussi de protection contre les abus. Si l'ancienneté se comptait en mois entiers, l'indemnité vaudrait zéro pendant les 29 premiers jours, et un employeur pourrait éviter de la payer en rompant chaque contrat avant la fin du premier mois. Comptée en jours, l'indemnité commence à courir dès le premier jour.
+}
+
+\motif[l'indemnité de rupture due quand l'employeur rompt pendant l'essai]{art:rupture-essai}{
+Pendant l'essai, chacun reste libre de partir sans justification. Le préavis suit pourtant la même échelle qu'ensuite, pour qu'il n'y ait pas de saut brutal le jour où l'essai se termine.
+
+Si c'est l'employeur qui rompt, l'indemnité est due, même pendant l'essai. Elle est faible, quelques jours de salaire après trois mois, mais elle empêche de faire tourner des salariés d'essai en essai sans jamais rien payer.
+}
+
+\motif{art:resiliation}{
+C'est le cœur du modèle suisse : chaque partie peut mettre fin au contrat sans avoir à se justifier. La protection du salarié ne passe pas par un contrôle des motifs par le juge, long et incertain pour les deux côtés, mais par deux garanties automatiques : un préavis et une indemnité qui croissent avec l'ancienneté.
+
+Le préavis vaut 7 jours à l'embauche, 30 jours à un an, 60 jours à cinq ans et 90 jours à partir de neuf ans. Entre ces points, il augmente en ligne droite, de moins en moins vite, au lieu de sauter par paliers. Un jour d'ancienneté de plus n'ajoute jamais plus d'un jour de préavis. Il n'y a donc aucun intérêt à licencier « juste avant » une date.
+
+La disposition est relative : un accord ou le contrat peuvent allonger le préavis de l'employeur ou raccourcir celui du salarié, jamais l'inverse.
+}
+
+\motif[la protection de la maternité et le plafond de la suspension à deux fois le préavis (décision D4)]{art:protection}{
+Un salarié malade ou en congé de maternité ne doit pas pouvoir être licencié à cause de cette absence. Pendant ces périodes, le licenciement est nul, et un préavis déjà en cours est mis en pause.
+
+Mais une protection sans limite rendrait le contrat impossible à terminer : des arrêts successifs pourraient repousser la fin indéfiniment. La pause est donc plafonnée à deux fois le préavis, toutes incapacités confondues : 14 jours à l'embauche, jusqu'à 180 jours après neuf ans. On peut ainsi garantir qu'un contrat se termine au plus tard 270 jours après le licenciement.
+
+La grossesse et le congé de maternité font exception et restent protégés en entier, comme l'exige le droit européen.
+}
+
+\motif{art:resiliation-immediate}{
+Certaines fautes rendent la poursuite du contrat impossible, même pendant quelques jours : vol, violence, abandon grave de ses obligations. Chaque partie, employeur comme salarié, peut alors rompre sans préavis.
+
+Le « juste motif » est la seule notion du code qui ne peut pas être chiffrée : elle dépend des faits et doit être appréciée par le juge. La formalisation en tient compte. Les garanties prouvées valent quelle que soit l'interprétation que le juge donnera de cette notion.
+}
+
+\motif[le plancher de l'indemnité pour l'accord écrit]{art:accord-deces}{
+Les parties peuvent toujours se mettre d'accord pour se séparer. Mais un accord ne doit pas devenir un moyen détourné d'éviter ce que coûterait un licenciement.
+
+L'accord écrit verse donc au moins l'indemnité qui serait due en cas de licenciement. Le droit actuel impose le même plancher à la rupture conventionnelle. Rien n'empêche de négocier davantage.
+
+Le contrat prend fin au décès du salarié, puisqu'il est conclu avec une personne précise.
+}
+
+\motif{art:motivation}{
+Licencier sans motif ne veut pas dire licencier sans explication. Celui qui reçoit un congé a le droit d'en connaître les raisons par écrit, s'il les demande, comme en Suisse.
+
+Mais l'absence de motivation n'annule pas la rupture. En France, une grande partie du contentieux porte sur des vices de forme. Ici, la motivation est une information, pas un piège procédural.
+}
+
+\motif[le salaire de référence calculé comme une moyenne simple (décision D6, à confirmer)]{art:salaire-reference}{
+% À confirmer : décision D6 sur le calcul du salaire de référence.
+L'indemnité se calcule en mois de salaire. Il faut donc définir un salaire de référence qui ne puisse pas être manipulé, par exemple en baissant le salaire juste avant un licenciement.
+
+Le salaire de référence est la moyenne des salaires de tout le contrat, chaque mois comptant autant que les autres, rapportée au taux d'activité. Baisser le salaire pendant quelques mois ne le déplace donc que très peu, et un passage temporaire à temps partiel ne pénalise pas le salarié.
+
+Cette moyenne simple a une autre vertu. Avec elle, découper une carrière en plusieurs contrats ne coûte jamais moins cher à l'employeur que de la garder entière, même quand le salaire a augmenté entre-temps.
+}
+
+\motif{art:indemnite}{
+L'indemnité compense la perte d'un emploi. Elle croît avec l'ancienneté : un tiers de mois de salaire par année, puis la courbe freine doucement entre 16 et 20 ans pour atteindre un plafond de six mois.
+
+Cette forme n'est pas choisie au hasard : c'est la conséquence d'un principe. Aucun montage ne doit permettre à l'employeur d'obtenir le même travail pour moins cher qu'en gardant le salarié puis en le licenciant normalement. Deux montages sont visés : découper la carrière d'un même salarié en plusieurs contrats, ou remplacer les salariés plus souvent. On démontre qu'une courbe y résiste si et seulement si le coût par année d'ancienneté ne remonte jamais. Une courbe qui commencerait doucement, comme le droit actuel avec son seuil de huit mois, encouragerait à se séparer des salariés avant qu'ils ne coûtent cher.
+
+Résultat : à chaque jour d'ancienneté jusqu'à 20 ans et demi, le salarié reçoit au moins autant qu'avec l'indemnité légale actuelle. En échange, le montant est plafonné et connu d'avance.
+}
+
+% ------------------------------ Titre III ----------------------------
+
+\motif{art:duree-travail}{
+Il n'y a pas de « durée légale » du travail : c'est le contrat qui fixe le nombre d'heures. La durée légale française de 35 heures n'est pas un maximum. Elle sert surtout de seuil de déclenchement des heures supplémentaires, ce qui complique la paie sans protéger la santé.
+
+La santé est protégée par des plafonds absolus, dans les articles qui suivent. Le temps est compté en minutes de travail effectif, pour que chaque règle soit vérifiable sur un planning.
+}
+
+\motif{art:duree-max}{
+C'est la limite de santé fixée par le droit européen : 48 heures par semaine en moyenne, heures supplémentaires comprises. Elle est absolue : ni un accord ni le contrat ne peuvent la dépasser, et aucune dérogation individuelle n'est permise.
+
+La moyenne laisse de la souplesse : une semaine chargée peut être compensée par une semaine plus légère.
+}
+
+\motif{art:periode-reference}{
+La moyenne de 48 heures se calcule sur une période de 17 semaines, soit environ quatre mois, comme le prévoit la directive européenne.
+
+Seul un accord d'entreprise peut l'allonger, jusqu'à 26 semaines, pour les activités saisonnières. Plus la période est longue, plus il est possible d'enchaîner des semaines intenses : la limite de 26 semaines est donc absolue.
+}
+
+\motif{art:repos-quotidien}{
+Onze heures de repos consécutives entre deux journées de travail : c'est le minimum européen pour récupérer.
+
+Il en découle qu'une journée de travail, pauses comprises, ne peut pas s'étendre sur plus de 13 heures. Chaque règle de temps de travail est indépendante des autres : aucune n'est rendue inutile par une autre, ce qui a été vérifié formellement.
+}
+
+\motif[le repos compté sur sept jours glissants (décision D5)]{art:repos-hebdomadaire}{
+Le salarié a droit à au moins 35 heures de repos d'affilée sur toute période de sept jours consécutifs : une journée entière plus les onze heures de repos quotidien.
+
+Le repos est compté sur sept jours glissants plutôt que par semaine civile. Avec la semaine civile, il serait légal de placer le repos un lundi puis le dimanche de la semaine suivante, et de faire travailler douze jours d'affilée. Avec des périodes glissantes, c'est six jours au plus.
+
+Autre avantage : un planning légal reste légal si on le décale dans le temps. La règle ne dépend plus du jour où l'on fait commencer la semaine.
+}
+
+\motif{art:pause}{
+Au-delà de six heures de travail d'affilée, la vigilance baisse et le risque d'accident augmente. Une pause d'au moins 20 minutes est donc obligatoire, comme aujourd'hui en France.
+
+La disposition est relative : un accord ou le contrat peuvent prévoir des pauses plus longues ou plus fréquentes.
+}
+
+\motif{art:nuit}{
+Le travail de nuit dérègle le sommeil et augmente les risques pour la santé. Le code définit précisément la nuit, de 21 heures à 6 heures, et le travailleur de nuit, au moins 3 heures de nuit sur au moins 2 nuits par semaine. Il en résulte une règle vérifiable : 8 heures de travail effectif au plus par journée.
+
+Ces seuils sont absolus, conformément à la directive européenne.
+}
+
+\motif{art:heures-sup}{
+Une heure supplémentaire est une heure au-delà de ce que prévoit le contrat. Elle est payée au moins comme une heure normale, plus 10 \% par défaut.
+
+Le droit français actuel prévoit 25 \% par défaut, mais permet déjà de descendre à 10 \% par accord. Ce code fait du taux de 10 \% la règle par défaut et laisse l'accord d'entreprise ou le contrat fixer davantage. La majoration ne peut jamais être négative : une heure supplémentaire n'est jamais moins payée qu'une heure normale.
+}
+
+\motif{art:conges}{
+Quatre semaines de congés payés par an, soit le minimum européen, contre cinq aujourd'hui en France. Les droits s'acquièrent au fil des mois, 5/3 de jour par mois, si bien qu'un salarié qui part en cours d'année n'en perd aucun.
+
+La disposition est relative : un accord ou le contrat peuvent accorder davantage.
+}
+
+\motif{art:rachat-conges}{
+Les congés servent à se reposer. Les échanger contre de l'argent ferait du repos une variable d'ajustement.
+
+Le rachat est donc interdit tant que le contrat court, comme l'exige le droit européen. Seuls les jours non pris à la fin du contrat sont payés, puisqu'il n'est plus possible de les prendre.
+}
+
+% ------------------------------- Titre V -----------------------------
+
+\motif{art:niveaux}{
+Un code court laisse beaucoup de place aux accords et aux contrats. Il faut donc dire clairement, pour chaque règle, ce qui peut être changé et dans quel sens. Le code reprend la méthode suisse : chaque disposition est absolue, relative ou dispositive.
+
+Pour chaque disposition chiffrée, le code précise aussi quel sens est favorable au salarié : plus de préavis, moins d'heures, plus de congés. On sait ainsi toujours quelle valeur retenir quand plusieurs s'appliquent.
+}
+
+\motif{art:absolues}{
+Certaines règles protègent la santé ou l'ordre public, comme la durée maximale, les repos ou l'interdiction de fixer un terme au contrat. Personne ne peut y déroger, même avec l'accord du salarié, parce que la pression d'un employeur peut rendre cet accord peu libre.
+}
+
+\motif{art:relatives}{
+Une règle relative est un plancher : on peut faire mieux pour le salarié, jamais moins bien. Quand la loi, l'accord et le contrat prévoient des valeurs différentes, on retient la plus favorable, clause par clause.
+
+Le préavis montre pourquoi le sens favorable doit être précisé : un préavis plus long protège le salarié quand c'est l'employeur qui rompt, mais le gêne quand c'est lui qui part. Le préavis de l'employeur ne peut donc qu'être allongé, celui du salarié ne peut qu'être raccourci.
+}
+
+\motif{art:dispositives}{
+Les règles dispositives sont des valeurs par défaut : elles s'appliquent quand personne n'a rien prévu d'autre. L'accord d'entreprise l'emporte sur le contrat, qui l'emporte sur la loi. C'est l'idée que les décisions sur l'organisation du travail sont mieux prises au plus près du terrain.
+
+Chaque règle dispositive garde une limite absolue, par exemple 90 jours d'essai au plus. Une clause qui la dépasse est ramenée à cette limite, au lieu d'être annulée.
+}
