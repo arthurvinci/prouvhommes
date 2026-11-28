@@ -7,7 +7,7 @@ import { ENRICHED } from "./enriched.js";
 import { sourceHash } from "./render.js";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
-const { articles, decls, showcase } = readLaw(repoRoot);
+const { articles, decls, showcase, motifs } = readLaw(repoRoot);
 
 describe("law extraction", () => {
   test("articles are numbered in document order", () => {
@@ -73,6 +73,24 @@ describe("law extraction", () => {
       expect(article, label).toBeDefined();
       expect(sourceHash(article.body), label).toBe(entry.sourceHash);
     }
+  });
+
+  // texte/motifs.tex: one explanation per article, keyed by its label.
+  test("every article has exactly one motif, and every motif an article", () => {
+    expect(articles.filter((a) => !a.label).map((a) => a.title)).toEqual([]);
+    expect(articles.filter((a) => !motifs.has(a.label)).map((a) => a.label)).toEqual([]);
+    const labels = new Set(articles.map((a) => a.label));
+    expect([...motifs.keys()].filter((l) => !labels.has(l))).toEqual([]);
+  });
+
+  test("motifs keep to their convention: plain text, \\ref and \\% only", () => {
+    for (const { label, body, ahead } of motifs.values()) {
+      const commands = `${body} ${ahead ?? ""}`.match(/\\[a-zA-Z]+/g) ?? [];
+      expect(commands.filter((c) => c !== "\\ref"), label).toEqual([]);
+    }
+    expect(motifs.get("art:repos-hebdomadaire").ahead).toMatch(/D5/);
+    expect(motifs.get("art:indemnite").ahead).toBeNull();
+    expect(motifs.get("art:heures-sup").body).toContain("10 \\%");
   });
 
   test("showcase theorems are proved and carry a summary", () => {
