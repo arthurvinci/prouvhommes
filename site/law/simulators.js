@@ -19,7 +19,7 @@ export const SIMULATORS = [
     question: "Combien touche un salarié licencié ?",
     lede: "Selon son ancienneté et son salaire, comparé au droit actuel.",
     article: "art:indemnite",
-    params: ["capMonths", "saturationMonths"],
+    params: ["capMonths", "saturationYears"],
   },
   {
     slug: "anti-manipulation",

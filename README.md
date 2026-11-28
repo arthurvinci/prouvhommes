@@ -6,6 +6,7 @@
 
 - l'indemnité légale de rupture ne dépasse jamais 6 mois de salaire de référence ; seul un accord ou le contrat peut prévoir plus ;
 - baisser le dernier salaire avant un licenciement ne change presque rien à l'indemnité ;
+- licencier puis réembaucher, ou remplacer ses salariés plus souvent, ne coûte jamais moins à l'employeur que garder le même salarié ;
 - aucune relation de travail ne se termine sans préavis effectivement couru, juste motif, accord écrit ou décès.
 
 ## Organisation du dépôt

@@ -1,12 +1,15 @@
 import Prouvhommes.Basic
 
 /-!
-# Smoothstep (P6)
+# Smoothstep (courbe écartée)
 
-La courbe de l'indemnité de rupture : `S(t) = 3t² − 2t³`, sur `ℚ`.
-Sur `[0, 1]`, elle part de 0, arrive à 1, est croissante et reste dans `[0, 1]`.
-Sa pente est nulle aux deux bouts : l'indemnité démarre lentement et sature
-en douceur.
+`S(t) = 3t² − 2t³`, sur `ℚ`. Sur `[0, 1]`, elle part de 0, arrive à 1, est
+croissante et reste dans `[0, 1]`. Sa pente est nulle aux deux bouts.
+
+C'était la courbe de l'indemnité de rupture jusqu'à la charte v0.9. Elle a été
+écartée parce que sa pente nulle au départ la rend abusable : un employeur qui
+remplace ses salariés plus souvent paie moins par jour travaillé
+(`depart_plat_abusable`, dans `NonAbus.lean`).
 -/
 
 namespace Prouvhommes

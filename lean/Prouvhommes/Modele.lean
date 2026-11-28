@@ -14,7 +14,7 @@ valeurs légales. Ici, on assemble tout en **une seule exécution** :
   l'indemnité de rupture (`Indemnite.lean`).
 
 Un `Scenario` décrit une relation de travail complète ; `Scenario.issue` en
-donne l'issue : cause, dernier jour, ancienneté, indemnité.
+donne l'issue : cause, dernier jour, indemnité.
 
 Seuls des théorèmes qui traversent les modules ont leur place ici. Ce sont
 eux qui révèlent les effets que personne n'a écrits :
@@ -23,9 +23,9 @@ eux qui révèlent les effets que personne n'a écrits :
   préavis à la fin de l'essai », quels que soient l'accord et le contrat ;
 * `demission_sans_duree_minimale` : ce n'est pas vrai d'une démission, dont le
   préavis peut être raccourci jusqu'à zéro ;
-* `accord_domine_licenciement` : pour l'employeur, faire signer un accord
-  écrit au lieu de licencier met fin au contrat plus tôt (de tout le
-  préavis), et sans indemnité ;
+* `accord_paie_licenciement` : faire signer un accord écrit au lieu de
+  licencier met fin au contrat plus tôt (de tout le préavis), mais l'accord
+  verse l'indemnité d'un licenciement prenant fin le même jour ;
 * `continuite_preavis` : notifier un licenciement un jour plus tard fait finir
   le contrat 1 ou 2 jours plus tard, jamais plus. Avec l'ancienne version à
   paliers, un jour de retard au premier anniversaire coûtait 31 jours.
@@ -86,9 +86,9 @@ structure Scenario (I : Interpretation) where
 /-- L'issue d'une relation de travail terminée. -/
 structure Issue where
   cause : CauseFin
+  /-- Dernier jour du contrat ; c'est aussi l'ancienneté, en jours, sur laquelle
+  se calcule l'indemnité. -/
   dernierJour : Jour
-  /-- Ancienneté au dernier jour, en mois révolus. -/
-  anciennete : Mois
   /-- Indemnité de rupture versée, en centimes. -/
   indemnite : Centimes
   deriving DecidableEq, Repr
@@ -108,8 +108,8 @@ def historique (m : Mois) : List MoisTravaille := (List.range m).map s.mois
 
 /-- L'issue d'une relation terminée à la date `j` pour la cause `c`. -/
 def issueDe (c : CauseFin) (j : Jour) : Issue :=
-  { cause := c, dernierJour := j, anciennete := moisRevolus j,
-    indemnite := indemniteRupture (s.historique (moisRevolus j)) (moisRevolus j) c }
+  { cause := c, dernierJour := j,
+    indemnite := indemniteRupture (s.historique (moisRevolus j)) j c }
 
 /-- L'issue de la relation, si elle est terminée. -/
 def issue : Option Issue :=
@@ -135,7 +135,7 @@ variable {I : Interpretation}
 /-- **Durée minimale, toutes conventions confondues.** Quels que soient
 l'accord d'entreprise et le contrat, un licenciement ordinaire intervient au
 plus tôt « durée d'essai + préavis légal à la fin de l'essai » après le début
-du contrat : 60 jours avec l'essai de 30 jours par défaut. -/
+du contrat : 38 jours avec l'essai de 30 jours par défaut. -/
 theorem duree_minimale_scenario (s : Scenario I) {i : Issue} (h : s.issue = some i)
     (hc : i.cause = .resiliationOrdinaire .employeur) :
     s.contratApplicable.dureeEssai + preavis s.contratApplicable.dureeEssai ≤ i.dernierJour := by
@@ -168,21 +168,23 @@ theorem demission_sans_duree_minimale :
       i.cause = .resiliationOrdinaire .salarie ∧
       i.dernierJour < s.contratApplicable.dureeEssai + preavis s.contratApplicable.dureeEssai :=
   ⟨scenarioDemissionImmediate,
-    ⟨.resiliationOrdinaire .salarie, 30, 0, 0⟩, by decide +kernel, rfl, by decide⟩
+    ⟨.resiliationOrdinaire .salarie, 30, 0⟩, by decide +kernel, rfl, by decide⟩
 
-/-- **L'accord écrit domine le licenciement, pour l'employeur.** Dans toute
-relation qui se termine par un licenciement ordinaire, remplacer la
-notification du licenciement par un accord écrit, signé le même jour, met fin
-au contrat plus tôt, d'au moins le préavis légal à la fin de l'essai (pas de
-préavis à payer), et sans indemnité. Le code donne ainsi à l'employeur une raison forte d'obtenir la
-signature du salarié. -/
-theorem accord_domine_licenciement (s : Scenario I) {i : Issue} (h : s.issue = some i)
+/-- **L'accord écrit paie comme un licenciement.** Dans toute relation qui se
+termine par un licenciement ordinaire, remplacer la notification du
+licenciement par un accord écrit, signé le même jour, met fin au contrat plus
+tôt, d'au moins le préavis légal à la fin de l'essai. Mais l'accord verse
+l'indemnité qu'aurait versée un licenciement prenant fin ce jour-là : il
+n'économise à l'employeur que le préavis, qui est travaillé et payé, et
+l'ancienneté acquise pendant ce préavis (au plus 90 jours, soit moins de
+1/12 de mois de salaire de référence). -/
+theorem accord_paie_licenciement (s : Scenario I) {i : Issue} (h : s.issue = some i)
     (hc : i.cause = .resiliationOrdinaire .employeur) :
     ∃ pre post, s.evenements = pre ++ .notification .employeur :: post ∧
       ∃ i', ({ s with evenements := pre ++ .accordCommun :: post } : Scenario I).issue = some i' ∧
         i'.cause = .accordCommun ∧
         i'.dernierJour + preavis s.contratApplicable.dureeEssai ≤ i.dernierJour ∧
-        i'.indemnite = 0 := by
+        i'.indemnite = (s.issueDe (.resiliationOrdinaire .employeur) i'.dernierJour).indemnite := by
   obtain ⟨hp, -⟩ := s.issue_eq_some h
   rw [hc] at hp
   have hp' : (execute s.contratApplicable s.conventions.delais s.evenements).phase
@@ -220,12 +222,12 @@ def scenarioLicenciement (j : ℕ) : Scenario interpretationVide :=
     evenements := joursQuiPassent j ++ [.notification .employeur] ++ joursQuiPassent 100 }
 
 /-- **Continuité du préavis.** Un licenciement reçu au jour 364 finit au jour
-423, reçu au jour 365 il finit au jour 425. Avec l'ancienne version à paliers
+393, reçu au jour 365 il finit au jour 395. Avec l'ancienne version à paliers
 (30 jours la première année, 60 ensuite), le second finissait 31 jours après
 le premier. Le cas général est `fin_preavis_succ`. -/
 theorem continuite_preavis :
-    ((scenarioLicenciement 364).issue.map Issue.dernierJour) = some 423 ∧
-      ((scenarioLicenciement 365).issue.map Issue.dernierJour) = some 425 := by
+    ((scenarioLicenciement 364).issue.map Issue.dernierJour) = some 393 ∧
+      ((scenarioLicenciement 365).issue.map Issue.dernierJour) = some 395 := by
   constructor <;> decide +kernel
 
 end Prouvhommes

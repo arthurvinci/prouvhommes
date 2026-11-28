@@ -1,4 +1,4 @@
-# Charte des principes — Prouv'hommes (v0.9, brouillon)
+# Charte des principes — Prouv'hommes (v0.10, brouillon)
 
 > Objectif : un code du travail d'environ 50 pages, d'inspiration libérale, écrit dès le départ pour être formalisable en Lean 4.
 > Statut : document de travail. Les points marqués [À TRANCHER] restent à décider.
@@ -31,6 +31,17 @@
   - M8 : pas d'effet de seuil. Toute durée ou tout montant varie de façon continue (en temps discret : par incréments bornés, prouvés en Lean).
   - P3/P4 : un seul préavis, pendant l'essai comme après, fonction continue de l'ancienneté : 7 j au jour 0, 30 j à 30 jours, 60 j à 1 an, 90 j à 9 ans, affine entre ces points. Remplace les paliers 7 / 30 / 60 / 90 jours.
   - P6 : le salaire de référence est une moyenne pondérée des salaires ramenés à temps plein, pondérée par le taux d'activité de chaque mois, sur tout le contrat. Plus de fenêtre de 60 mois, plus de mois exclus.
+- **28/11/2026**
+  - M9 : principe de non-abus. Aucune stratégie légale de l'employeur ne lui permet d'obtenir le même travail pour moins cher qu'un contrat continu terminé par un licenciement ordinaire. Il couvre le fractionnement (licencier puis réembaucher) et la rotation (remplacer les salariés plus souvent).
+  - P6 (D1) : la smoothstep est abandonnée, parce qu'une courbe qui part à plat est abusable (prouvé en Lean). Nouvelle courbe : un tiers de mois de salaire de référence par année jusqu'à 16 ans, puis un freinage quadratique jusqu'au plafond de 6 mois, atteint à 20 ans sans cassure.
+  - P6 : l'ancienneté de l'indemnité se compte en jours, et non plus en mois révolus.
+  - P6 : l'indemnité est due pour toute rupture voulue par l'employeur, y compris pendant l'essai. L'accord écrit verse au moins l'indemnité qu'aurait coûtée un licenciement. Une modification d'un élément essentiel du contrat refusée par le salarié vaut résiliation ordinaire par l'employeur.
+  - P4 (D2) : préavis de 7 jours à l'embauche, 30 jours à 1 an, 60 jours à 5 ans et 90 jours à 9 ans, affine et concave entre ces points. Remplace la courbe 7 / 30 / 60 / 90 jours à 0 jour, 30 jours, 1 an et 9 ans.
+  - P3, P4 (D3) : l'ancienneté acquise chez le même employeur ou dans le même groupe se cumule pour le préavis, quel que soit l'écart entre les contrats ; pas de nouvel essai en cas de réembauche.
+  - P8 (D4) : pendant un même préavis, la suspension pour incapacité dure au plus deux fois ce préavis, toutes incapacités confondues. La grossesse et le congé de maternité restent protégés en entier.
+  - P11 (D5) : repos hebdomadaire de 35 h consécutives sur toute période glissante de 7 jours, et non plus par semaine civile.
+  - P6 : l'accord écrit verse l'indemnité d'un licenciement prenant fin le même jour (dans le texte et prouvé en Lean).
+  - M9 : limite assumée. Avec un salaire qui monte, licencier puis réembaucher le même salarié peut coûter un peu moins cher que le garder, parce que le salaire de référence pondère davantage les mois récents. Le salaire de référence est conservé.
 
 ---
 
@@ -58,10 +69,15 @@
 - **M4. Trois niveaux d'impérativité** : `absolue` (non dérogeable), `relative` (dérogeable seulement en faveur du salarié), `dispositive` (librement dérogeable).
   - Chaque disposition chiffrée a un **sens favorable** au salarié (plus grand ou plus petit).
   - `relative` (DÉCIDÉ) : on applique la valeur la plus favorable au salarié parmi la loi, l'accord d'entreprise et le contrat. Une stipulation moins favorable que la loi est sans effet.
-- **M5. Temps discret, calcul exact.** Jour, heure, et mois pour l'ancienneté. Calculs intermédiaires en rationnels exacts (`ℚ`), un seul arrondi final au centime inférieur. Jamais de flottants.
+- **M5. Temps discret, calcul exact.** Jour et heure ; l'ancienneté se compte en jours. Calculs intermédiaires en rationnels exacts (`ℚ`), un seul arrondi final au centime inférieur. Jamais de flottants.
 - **M6. Procédures = machines à états finies.**
 - **M7. Budget.** Au plus 50 articles. Chaque article dit quelle propriété formelle il préserve ou ajoute.
-- **M8. Pas d'effet de seuil** (DÉCIDÉ). Une durée ou un montant ne saute jamais quand une donnée (ancienneté, salaire, activité) change un peu. En temps discret, cela se dit par des incréments bornés : un jour d'ancienneté de plus allonge le préavis d'au plus un jour ; un mois d'ancienneté de plus augmente l'indemnité de moins de 3/80 du salaire de référence. Les seuils qui restent sont des limites (plafonds de santé, durée maximale de l'essai), pas des paliers de calcul.
+- **M8. Pas d'effet de seuil** (DÉCIDÉ). Une durée ou un montant ne saute jamais quand une donnée (ancienneté, salaire, activité) change un peu. En temps discret, cela se dit par des incréments bornés : un jour d'ancienneté de plus allonge le préavis d'au plus un jour, et augmente l'indemnité d'au plus 1/1095 du salaire de référence. Les seuils qui restent sont des limites (plafonds de santé, durée maximale de l'essai), pas des paliers de calcul.
+- **M9. Non-abus** (DÉCIDÉ). Aucune stratégie légale de l'employeur ne lui permet d'obtenir le même travail pour moins cher que la voie normale : un contrat continu, terminé par un licenciement ordinaire. Sur la courbe d'indemnité `I`, cela se dit en deux propriétés, prouvées en Lean :
+  - **non-fractionnement** : découper la carrière d'un même salarié en plusieurs contrats ne coûte jamais moins que la garder entière ;
+  - **non-rotation** : le coût par jour travaillé, `I(j)/j`, ne croît pas ; remplacer les salariés plus souvent ne coûte donc jamais moins.
+  - La non-rotation entraîne le non-fractionnement. Elle exige une courbe qui ne part pas à plat : avec un plafond de 6 mois atteint à 20 ans, au moins 0,3 mois par année.
+  - Le principe porte aussi sur les autres leviers : le calendrier (M8), le salaire de référence, le mode de rupture (P6) et l'identité de l'employeur (transfert, groupe). Il vaut pour toute interprétation des notions ouvertes, et ne protège donc pas contre un faux juste motif : c'est le travail du juge.
 
 ---
 
@@ -70,35 +86,38 @@
 ### Contrat
 - **P1. Contrat unique, sans terme** (DÉCIDÉ). Le contrat n'a qu'une seule forme. Aucune date de fin ne peut être convenue à l'embauche : la relation ne prend fin que par un préavis, une résiliation immédiate pour juste motif, un accord écrit des parties ou le décès du salarié.
   - **Pas de préavis anticipé** (DÉCIDÉ). Le préavis ordinaire (P4) ne peut être notifié qu'après la fin de la période d'essai. Pendant l'essai, seule la rupture d'essai (P3) est possible.
-  - Théorème : un licenciement après l'essai intervient au plus tôt à *durée d'essai + préavis à la fin de l'essai* (60 jours pour l'essai par défaut), quels que soient l'accord et le contrat. Ce n'est pas vrai de la démission, dont le préavis peut être raccourci jusqu'à zéro (prouvé en Lean).
+  - Théorème : un licenciement après l'essai intervient au plus tôt à *durée d'essai + préavis à la fin de l'essai* (38 jours pour l'essai par défaut), quels que soient l'accord et le contrat. Ce n'est pas vrai de la démission, dont le préavis peut être raccourci jusqu'à zéro (prouvé en Lean).
 - **P2. Écrit minimal.** Le contrat écrit indique les parties, la date de début, la fonction, le salaire et la durée de travail convenue.
-- **P3. Période d'essai.** 30 jours par défaut, 90 jours au maximum ; rupture libre pendant l'essai, avec le préavis de P4 (7 jours au jour 0, 30 jours au jour 30). Le préavis d'essai peut se terminer après la fin de l'essai (DÉCIDÉ). La fin de l'essai ne crée pas de saut de préavis.
+- **P3. Période d'essai.** 30 jours par défaut, 90 jours au maximum ; rupture libre pendant l'essai, avec le préavis de P4 (7 jours au jour 0, 8 jours au jour 30). Pas de nouvel essai en cas de réembauche par le même employeur ou le même groupe (DÉCIDÉ, D3, pas encore dans le texte). Le préavis d'essai peut se terminer après la fin de l'essai (DÉCIDÉ). La fin de l'essai ne crée pas de saut de préavis.
 
 ### Rupture
-- **P4. Liberté de résiliation des deux parties, sans motif** (DÉCIDÉ). Préavis continu (DÉCIDÉ) : `⌊min(7 + 23j/30, 30 + 6(j − 30)/67, 60 + 3(j − 365)/292, 90)⌋` jours, où `j` est l'ancienneté en jours à la réception de la notification ; soit 7 j au jour 0, 30 j au jour 30, 60 j à 1 an, 90 j à 9 ans (`relative`). Jamais moins que les anciens paliers après un essai de 30 jours. Il court à partir du lendemain de la réception de la notification (DÉCIDÉ). Le préavis dû par l'employeur ne peut qu'être allongé, celui dû par le salarié qu'être raccourci (DÉCIDÉ).
+- **P4. Liberté de résiliation des deux parties, sans motif** (DÉCIDÉ). Préavis continu et concave (DÉCIDÉ, D2) : `⌊min(7 + 23j/365, 30 + 3(j − 365)/146, 90)⌋` jours, où `j` est l'ancienneté en jours à la réception de la notification ; soit 7 j au jour 0, 30 j à 1 an, 60 j à 5 ans, 90 j à 9 ans (`relative`). L'ancienneté acquise chez le même employeur ou dans le même groupe se cumule pour le préavis, quel que soit l'écart entre les contrats (DÉCIDÉ, D3, pas encore dans le texte). Il court à partir du lendemain de la réception de la notification (DÉCIDÉ). Le préavis dû par l'employeur ne peut qu'être allongé, celui dû par le salarié qu'être raccourci (DÉCIDÉ).
 - **P5. Motivation sur demande.** C'est une simple information, pas une condition de validité.
 - **P6. Indemnité de rupture** (DÉCIDÉ).
 
-  `indemnité = ⌊ SR × 6 × S(min(m, 240) / 240) ⌋`
+  `indemnité = ⌊ SR × C(min(j, 7300)) ⌋`, avec `C(x) = x/1095` jusqu'à 5 840 jours et `C(x) = 6 − (7300 − x)²/3 197 400` au-delà
 
-  - **S** = smoothstep 3t² − 2t³ ; **m** = ancienneté en mois ; saturation à 240 mois (20 ans) ; plafond de 6 mois de salaire de référence.
-  - **Cas où elle est due :** uniquement en cas de résiliation ordinaire **par l'employeur** (P4). Elle n'est pas due en cas de démission ni de résiliation immédiate pour juste motif (P9).
+  - **j** = ancienneté en jours ; un tiers de mois de salaire de référence par année jusqu'à 16 ans, puis un freinage quadratique jusqu'au plafond de 6 mois, atteint à 20 ans sans cassure (DÉCIDÉ, D1).
+  - La courbe est concave et part de zéro : elle vérifie le non-fractionnement et la non-rotation (M9). Jusqu'à 20,5 ans d'ancienneté, elle donne chaque jour au moins le droit actuel (prouvé en Lean).
+  - **Cas où elle est due :** en cas de résiliation ordinaire **par l'employeur** (P4) et d'**accord écrit** des parties (P9 bis), qui verse au moins l'indemnité d'un licenciement prenant fin le même jour (DÉCIDÉ, prouvé en Lean). Elle n'est pas due en cas de démission, de résiliation immédiate pour juste motif (P9) ni de décès.
+  - **Extensions décidées (28/11/2026, pas encore dans le texte) :** l'indemnité est due aussi pour une rupture d'essai voulue par l'employeur ; une modification d'un élément essentiel du contrat refusée par le salarié vaut résiliation ordinaire par l'employeur.
+  - **Limite assumée (28/11/2026) :** le non-fractionnement n'est garanti que pour un salaire constant d'un contrat à l'autre. Le salaire de référence pondérant davantage les mois récents, licencier puis réembaucher un salarié dont le salaire monte peut coûter un peu moins cher que le garder. Le cas est jugé improbable en pratique, et le salaire de référence est conservé tel quel.
   - **SR = salaire de référence = moyenne pondérée des salaires ramenés à temps plein** (DÉCIDÉ) :
     - **Données :** pour chaque mois, le salaire mensuel (rémunération brute totale, primes et heures supplémentaires comprises) et le taux d'activité τ ∈ [0, 1] (fraction du mois travaillée ou rémunérée, congés payés compris).
     - **Récurrence :** sur tout le contrat, du plus ancien au plus récent, A₀ = B₀ = 0, Aₖ = (1/24)·sₖ + (23/24)·Aₖ₋₁, Bₖ = (1/24)·τₖ + (23/24)·Bₖ₋₁ ; SR = A / B (0 si B = 0).
     - **Continuité :** un mois suspendu ne change rien ; un mois presque suspendu presque rien ; un mois partiel payé au prorata rien du tout. Les mois anciens s'effacent progressivement (ceux de plus de 5 ans pèsent moins de 8 % au total), sans sortie brutale d'une fenêtre.
     - **Propriété anti-manipulation :** une variation Δ du dernier salaire déplace SR d'exactement Δ/(24·B) ; après 5 ans à temps plein, moins de Δ/22, donc moins de 3Δ/11 sur l'indemnité.
 - **P7. Congé abusif = liste fermée de motifs interdits.** Sanction : indemnité forfaitaire plafonnée, sans réintégration.
-- **P8. Périodes de protection.** Congé nul pendant une incapacité ou une maternité ; un préavis en cours est suspendu.
+- **P8. Périodes de protection.** Congé nul pendant une incapacité ou une maternité ; un préavis en cours est suspendu. Pendant un même préavis, la suspension pour incapacité dure au plus deux fois ce préavis, toutes incapacités confondues ; la grossesse et le congé de maternité restent protégés en entier (DÉCIDÉ, D4, pas encore dans le texte).
 - **P9. Résiliation immédiate pour juste motif** (notion ouverte, M2).
-- **P9 bis. Autres fins de la relation** (DÉCIDÉ). Les parties peuvent mettre fin au contrat d'un commun accord, par écrit, sans préavis. Le contrat prend fin de plein droit au décès du salarié. Aucune de ces fins n'ouvre droit à l'indemnité de rupture (P6).
+- **P9 bis. Autres fins de la relation** (DÉCIDÉ). Les parties peuvent mettre fin au contrat d'un commun accord, par écrit, sans préavis. Le contrat prend fin de plein droit au décès du salarié. L'accord écrit ouvre droit à l'indemnité de rupture (P6), le décès non.
 
 ### Temps de travail (aligné sur la directive 2003/88, DÉCIDÉ)
 - **P10. Pas de durée légale.** Seule la durée contractuelle existe.
 - **P11. Plafonds de santé** (`absolue`, sauf la pause, `relative`) :
   - 48 h en moyenne par semaine civile, heures supplémentaires comprises, sur une période de référence de 17 semaines (4 mois). Seul un accord d'entreprise peut la modifier, dans la limite de 26 semaines, soit 6 mois (`dispositive`). Au-delà, la directive (art. 19) exige des raisons objectives ou techniques : le code ne l'ouvre pas. Pas d'opt-out individuel (DÉCIDÉ).
   - 11 h de repos consécutives entre deux journées de travail ; une journée s'étend donc sur 13 h au plus.
-  - Repos hebdomadaire de 35 h consécutives par semaine civile (24 h cumulées avec les 11 h de repos quotidien).
+  - Repos hebdomadaire de 35 h consécutives par semaine civile (24 h cumulées avec les 11 h de repos quotidien). Décidé le 28/11/2026 (D5, pas encore dans le texte) : sur toute période glissante de 7 jours, ce qui limite à 6 le nombre de jours de travail d'affilée.
   - Une pause de 20 minutes au moins avant 6 h de travail d'affilée (DÉCIDÉ). `relative` : une pause plus longue est plus favorable.
   - Travail de nuit : 8 h de travail effectif par journée au plus pour le travailleur de nuit (DÉCIDÉ). La nuit s'entend de 21 h à 6 h (DÉCIDÉ). Est travailleur de nuit qui accomplit au moins 3 h de travail de nuit, au moins deux nuits d'une même semaine civile. Une moyenne de 8 h par 24 h serait impliquée par le plafond de 48 h, donc sans effet.
   - Chacune de ces règles est indépendante des autres : pour chacune, un planning respecte toutes les autres mais pas celle-là (prouvé en Lean).
@@ -127,15 +146,19 @@ Représentation du personnel, formation professionnelle, assurance chômage, pro
 
 ## 5. Valeurs indicatives de l'indemnité
 
-IMAX = 6, A = 20 ans, en mois de salaire de référence :
+En mois de salaire de référence :
 
-| Ancienneté | Ce code | Droit actuel | Suisse |
-|---|---|---|---|
-| 1 an | ≈ 0,04 | 0,25 | 0 |
-| 5 ans | ≈ 0,94 | 1,25 | 0 |
-| 10 ans | 3 | 2,5 | 0 |
-| 15 ans | ≈ 5,1 | ≈ 4,2 | 0 |
-| 20 ans et + | 6 (plafond) | ≈ 5,8 (sans plafond) | 0 (sauf cas particulier des 50 ans et plus) |
+| Ancienneté | Ce code | Smoothstep (v0.9, écartée) | Droit actuel | Suisse |
+|---|---|---|---|---|
+| 3 mois | ≈ 0,08 | 0 | 0 | 0 |
+| 1 an | ≈ 0,33 | ≈ 0,04 | 0,25 | 0 |
+| 5 ans | ≈ 1,67 | ≈ 0,94 | 1,25 | 0 |
+| 10 ans | ≈ 3,33 | 3 | 2,5 | 0 |
+| 15 ans | 5 | ≈ 5,1 | ≈ 4,2 | 0 |
+| 18 ans | ≈ 5,83 | ≈ 5,83 | ≈ 5,2 | 0 |
+| 20 ans et + | 6 (plafond) | 6 (plafond) | ≈ 5,8 (sans plafond) | 0 (sauf cas particulier des 50 ans et plus) |
+
+Le droit actuel est lui-même abusable : rien avant 8 mois, et sa courbe s'accélère après 10 ans, si bien que deux contrats de 10 ans coûtent 5 mois à l'employeur, contre 5,83 pour 20 ans d'affilée (prouvé en Lean).
 
 ---
 

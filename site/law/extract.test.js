@@ -44,7 +44,7 @@ describe("law extraction", () => {
   test("declarations keep their source and docstring", () => {
     const d = decls.get("coefficient");
     expect(d.kind).toBe("def");
-    expect(d.source).toMatch(/^def coefficient .*plafondMois \* smoothstep/s);
+    expect(d.source).toMatch(/^def coefficient .*courbe \(ancienneteRetenue j\)/s);
     expect(d.doc).toMatch(/Coefficient/);
   });
 

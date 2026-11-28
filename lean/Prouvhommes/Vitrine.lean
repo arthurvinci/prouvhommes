@@ -1,5 +1,6 @@
 import Prouvhommes.Preavis
 import Prouvhommes.Indemnite
+import Prouvhommes.NonAbus
 import Prouvhommes.Rupture
 import Prouvhommes.Hierarchie
 import Prouvhommes.TempsDeTravail
@@ -68,7 +69,7 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.salaireReference_mois_proche' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms salaireReference_mois_proche
 
-/-! Pas d'indemnité hors licenciement ordinaire. -/
+/-! Pas d'indemnité hors licenciement ordinaire et accord écrit. -/
 
 /-- info: 'Prouvhommes.indemniteRupture_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms indemniteRupture_eq_zero
@@ -78,10 +79,32 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.indemnite_mono_anciennete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms indemnite_mono_anciennete
 
-/-! Pas d'effet de seuil : un mois d'ancienneté de plus augmente l'indemnité de moins de 3/80 du salaire de référence, plus un centime. -/
+/-! Pas d'effet de seuil : un jour d'ancienneté de plus augmente l'indemnité d'au plus 1/1095 du salaire de référence, plus un centime. -/
 
-/-- info: 'Prouvhommes.indemnite_saut_mensuel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms indemnite_saut_mensuel
+/-- info: 'Prouvhommes.indemnite_saut_quotidien' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms indemnite_saut_quotidien
+
+/-! ## Non-abus -/
+
+/-! La courbe d'indemnité vérifie la non-rotation : garder un salarié plus longtemps ne coûte jamais plus cher par jour travaillé. -/
+
+/-- info: 'Prouvhommes.coefficient_nonRotation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coefficient_nonRotation
+
+/-! Pour toute courbe nulle en 0, la non-rotation entraîne le non-fractionnement. -/
+
+/-- info: 'Prouvhommes.nonRotation_nonFractionnable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms nonRotation_nonFractionnable
+
+/-! Licencier puis réembaucher le même salarié ne coûte jamais moins que le garder. -/
+
+/-- info: 'Prouvhommes.coefficient_nonFractionnable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coefficient_nonFractionnable
+
+/-! Jusqu'à 20,5 ans d'ancienneté, l'indemnité n'est jamais inférieure à celle du droit actuel. -/
+
+/-- info: 'Prouvhommes.coefficient_ge_loi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coefficient_ge_loi
 
 /-! ## Rupture (P1, P3, P4, P8, P9, P9 bis) -/
 
@@ -90,7 +113,7 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.fin_justifiee' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms fin_justifiee
 
-/-! Un licenciement après l'essai laisse au moins la durée d'essai plus le préavis à la fin de l'essai (60 jours pour l'essai par défaut), quels que soient l'accord d'entreprise et le contrat. -/
+/-! Un licenciement après l'essai laisse au moins la durée d'essai plus le préavis à la fin de l'essai (38 jours pour l'essai par défaut), quels que soient l'accord d'entreprise et le contrat. -/
 
 /-- info: 'Prouvhommes.duree_minimale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms duree_minimale
@@ -122,20 +145,20 @@ namespace Prouvhommes
 
 /-! ## Modèle composé : conventions, rupture et indemnité ensemble -/
 
-/-! Pour l'employeur, faire signer un accord écrit au lieu de licencier met fin au contrat plus tôt, sans préavis ni indemnité. -/
+/-! Faire signer un accord écrit au lieu de licencier met fin au contrat plus tôt, mais l'accord verse l'indemnité d'un licenciement prenant fin le même jour. -/
 
-/-- info: 'Prouvhommes.accord_domine_licenciement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms accord_domine_licenciement
+/-- info: 'Prouvhommes.accord_paie_licenciement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms accord_paie_licenciement
 
-/-! Un licenciement reçu au jour 364 finit au jour 423, reçu au jour 365 il finit au jour 425 (31 jours plus tard avec les anciens paliers). -/
+/-! Un accord écrit verse la même indemnité qu'un licenciement prenant fin le même jour. -/
+
+/-- info: 'Prouvhommes.indemniteRupture_accord' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms indemniteRupture_accord
+
+/-! Un licenciement reçu au jour 364 finit au jour 393, reçu au jour 365 il finit au jour 395 (31 jours plus tard avec les anciens paliers). -/
 
 /-- info: 'Prouvhommes.continuite_preavis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms continuite_preavis
-
-/-! La durée minimale ne vaut pas pour la démission : un contrat peut ramener le préavis du salarié à zéro. -/
-
-/-- info: 'Prouvhommes.demission_sans_duree_minimale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in #print axioms demission_sans_duree_minimale
 
 /-! ## Hiérarchie des normes (M4, P15) -/
 
@@ -251,5 +274,25 @@ namespace Prouvhommes
 
 /-- info: 'Prouvhommes.pas_de_rachat_conges' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms pas_de_rachat_conges
+
+/-! ## Limites et contre-exemples -/
+
+/-! Ces théorèmes ne sont pas des promesses : ils montrent ce que le code ne
+garantit pas, ou pourquoi une autre règle a été écartée. -/
+
+/-! La durée minimale ne vaut pas pour la démission : un contrat peut ramener le préavis du salarié à zéro. -/
+
+/-- info: 'Prouvhommes.demission_sans_duree_minimale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms demission_sans_duree_minimale
+
+/-! Écartée : une courbe d'indemnité qui part à plat est abusable, comme la smoothstep (v0.9) et la rampe. Remplacer ses salariés plus souvent y coûte moins par jour travaillé. -/
+
+/-- info: 'Prouvhommes.depart_plat_abusable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms depart_plat_abusable
+
+/-! Droit actuel : son indemnité de licenciement est abusable. Deux contrats de 10 ans coûtent 5 mois de salaire à l'employeur, contre 5,83 pour 20 ans d'affilée. -/
+
+/-- info: 'Prouvhommes.droitActuel_abusable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms droitActuel_abusable
 
 end Prouvhommes

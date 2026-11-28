@@ -240,11 +240,23 @@ function renderDecl(group) {
 
 /* Promesses ----------------------------------------------------------------- */
 
+/** Showcase section of theorems that are not promises: limits of the code,
+ * and counterexamples showing why another rule was discarded. */
+export const LIMITS_SECTION = "Limites et contre-exemples";
+
+/** The proved limits and counterexamples, in showcase order. */
+export function allLimits(law) {
+  return law.showcase
+    .filter((e) => e.section === LIMITS_SECTION)
+    .map(({ name, section }) => ({ name, articles: [], section, status: proofStatus(name, law.decls) }));
+}
+
 /**
  * Every theorem cited by the text, once, in document order, with the
  * articles that cite it (a theorem can back several articles). Then the
  * theorems pinned in Vitrine.lean that no article cites, with their showcase
  * section: often properties of several articles at once (the composed model).
+ * Limits and counterexamples (`LIMITS_SECTION`) are not promises.
  */
 export function allPromises(law) {
   const byName = new Map();
@@ -255,6 +267,7 @@ export function allPromises(law) {
     }
   }
   for (const { name, section } of law.showcase) {
+    if (section === LIMITS_SECTION) continue;
     if (!byName.has(name)) byName.set(name, { name, articles: [], section, status: proofStatus(name, law.decls) });
   }
   return [...byName.values()];
@@ -304,7 +317,19 @@ ${renderPromiseCards(promises, law)}
 </section>`;
   })
   .join("\n")}
-${renderUncited(all, law)}`;
+${renderUncited(all, law)}
+${renderLimits(law)}`;
+}
+
+/** Proved, but not promises: what the code does not guarantee, and why other rules were discarded. */
+function renderLimits(law) {
+  const limits = allLimits(law);
+  if (!limits.length) return "";
+  return `<section class="dashboard-part" aria-labelledby="d-limites">
+<h2 class="part-title" id="d-limites">Limites et contre-exemples</h2>
+<p class="part-lede">Ces théorèmes sont prouvés, mais ce ne sont pas des promesses : ils montrent ce que le code ne garantit pas, ou pourquoi une autre règle a été écartée.</p>
+${renderPromiseCards(limits, law)}
+</section>`;
 }
 
 /** Pinned theorems that no article cites, after the parts of the text. */

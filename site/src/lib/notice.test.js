@@ -8,12 +8,21 @@ describe("notice (P3, P4)", () => {
     for (const [j, n] of NOTICE_POINTS) expect(notice(j), `day ${j}`).toBe(n);
   });
 
-  // Values checked with #eval in the Lean PR (fonctions-continues).
+  // Same values as the examples in lean/Prouvhommes/{Rupture,Modele}.lean.
   test("matches the Lean evaluations", () => {
-    expect(notice(10)).toBe(14);
-    expect(lastDay(400)).toBe(460);
-    expect(lastDay(364)).toBe(423);
-    expect(lastDay(365)).toBe(425);
+    expect(notice(30)).toBe(8);
+    expect(lastDay(28)).toBe(36);
+    expect(lastDay(400)).toBe(430);
+    expect(lastDay(364)).toBe(393);
+    expect(lastDay(365)).toBe(395);
+    expect(notice(800)).toBe(38);
+  });
+
+  test("is concave: the daily increase never grows (D2)", () => {
+    // Over a year, the gain never exceeds the gain of the year before.
+    for (let j = 365; j < 4000; j++) {
+      expect(notice(j + 365) - notice(j)).toBeLessThanOrEqual(notice(j) - notice(j - 365) + 1);
+    }
   });
 
   test("stays between 7 and 90 days, and is 90 from 9 years on (preavis_ge_7, preavis_le_90, preavis_sature)", () => {

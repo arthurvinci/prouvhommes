@@ -16,11 +16,7 @@ de sa réception ; le préavis court à partir du lendemain. Le dernier jour du
 préavis est le dernier jour du contrat.
 
 II. --- L'ancienneté se compte en jours depuis le début du contrat. Une année
-révolue compte trois cent soixante-cinq jours ; le nombre de mois révolus est
-la partie entière de douze fois le nombre de jours, divisé par trois cent
-soixante-cinq.
-\lean{anneesRevolues}
-\lean{moisRevolus}
+compte trois cent soixante-cinq jours.
 
 \article[relative]{Rupture pendant l'essai}\label{art:rupture-essai}
 Pendant la période d'essai, chaque partie peut mettre fin au contrat à tout
@@ -37,18 +33,17 @@ moment, sans motif, moyennant un préavis. Aucune résiliation ordinaire ne peut
 être notifiée pendant la période d'essai.
 
 II. --- La durée du préavis, en jours, est la partie entière de la plus petite
-des quatre quantités suivantes, où $j$ est l'ancienneté du salarié en jours au
+des trois quantités suivantes, où $j$ est l'ancienneté du salarié en jours au
 jour de la réception de la notification :
 \[
-  7 + \frac{23}{30}\,j, \qquad
-  30 + \frac{6}{67}\,(j - 30), \qquad
-  60 + \frac{3}{292}\,(j - 365), \qquad
+  7 + \frac{23}{365}\,j, \qquad
+  30 + \frac{3}{146}\,(j - 365), \qquad
   90.
 \]
 Le préavis est ainsi de sept jours au début du contrat, de trente jours après
-trente jours, de soixante jours après un an et de quatre-vingt-dix jours après
-neuf ans ; entre ces dates, il croît régulièrement, d'au plus un jour par jour
-d'ancienneté.
+un an, de soixante jours après cinq ans et de quatre-vingt-dix jours après
+neuf ans ; entre ces dates, il croît régulièrement, de moins en moins vite,
+d'au plus un jour par jour d'ancienneté.
 
 III. --- Un accord d'entreprise ou le contrat peut allonger le préavis dû par
 l'employeur et raccourcir celui dû par le salarié
@@ -89,7 +84,8 @@ est une notion ouverte, appréciée par le juge.
 
 \article[absolue]{Accord écrit et décès}\label{art:accord-deces}
 I. --- Les parties peuvent mettre fin au contrat d'un commun accord, par écrit,
-sans préavis.
+sans préavis. Le salarié a droit à l'indemnité de rupture
+(article~\ref{art:indemnite}).
 
 II. --- Le contrat prend fin de plein droit au décès du salarié.
 \lean{CauseFin.accordCommun}
@@ -125,31 +121,44 @@ masse d'activité. Il est nul si la masse d'activité est nulle.
 \theoreme{salaireReference_mois_proche}
 
 \article[relative]{Indemnité de rupture}\label{art:indemnite}
-I. --- En cas de résiliation ordinaire du contrat par l'employeur, le
-salarié a droit à une indemnité de rupture.
+I. --- En cas de résiliation ordinaire du contrat par l'employeur ou d'accord
+écrit des parties, le salarié a droit à une indemnité de rupture.
 
 II. --- Le montant de l'indemnité est
 \[
-  I = \left\lfloor SR \times 6 \times S\!\left(\frac{\min(m,\,240)}{240}\right) \right\rfloor
-  \qquad\text{avec}\qquad S(t) = 3t^2 - 2t^3,
+  I = \bigl\lfloor SR \times C\bigl(\min(j,\,7\,300)\bigr) \bigr\rfloor
+  \qquad\text{avec}\qquad
+  C(x) =
+  \begin{cases}
+    \dfrac{x}{1\,095} & \text{si } x \le 5\,840,\\[1em]
+    6 - \dfrac{(7\,300 - x)^2}{3\,197\,400} & \text{sinon,}
+  \end{cases}
 \]
 où $SR$ est le salaire de référence défini à l'article~\ref{art:salaire-reference}
-et $m$ l'ancienneté du salarié en mois révolus au dernier jour du contrat
+et $j$ l'ancienneté du salarié en jours au dernier jour du contrat
 (article~\ref{art:delais}).
 Le montant est arrondi au centime d'euro inférieur. Aucun calcul intermédiaire
 n'est arrondi.
 
+L'indemnité est ainsi d'un tiers de mois de salaire de référence par année
+d'ancienneté jusqu'à seize ans ; elle croît ensuite de moins en moins vite,
+jusqu'au plafond de six mois, atteint après vingt ans.
+
 III. --- L'indemnité n'est due ni en cas de démission, ni en cas de rupture
 pendant la période d'essai, ni en cas de résiliation immédiate pour juste motif,
-ni en cas d'accord écrit des parties ou de décès du salarié.
+ni en cas de décès du salarié.
 \lean{indemniteRupture}
 \theoreme{indemniteRupture_le_plafond}
 \theoreme{indemnite_applicable_le_plafond}
 \theoreme{indemniteRupture_manipulation}
 \theoreme{indemniteRupture_eq_zero}
+\theoreme{indemniteRupture_accord}
 \theoreme{indemnite_mono_anciennete}
-\theoreme{indemnite_saut_mensuel}
+\theoreme{indemnite_saut_quotidien}
 \theoreme{indemnite_ge_legal}
+\theoreme{coefficient_nonRotation}
+\theoreme{coefficient_nonFractionnable}
+\theoreme{coefficient_ge_loi}
 
 \begin{center}
 \footnotesize
@@ -157,7 +166,7 @@ ni en cas d'accord écrit des parties ou de décès du salarié.
   \multicolumn{6}{c}{\textit{Valeurs indicatives, en mois de salaire de référence}} \\[0.3em]
   \hline
   Ancienneté & 1 an & 5 ans & 10 ans & 15 ans & 20 ans et plus \\
-  Indemnité & 0,04 & 0,94 & 3 & 5,06 & 6 \\
+  Indemnité & 0,33 & 1,67 & 3,33 & 5 & 6 \\
   \hline
 \end{tabular}
 \end{center}

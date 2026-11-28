@@ -41,7 +41,7 @@ Résultats principaux :
 * `pas_de_terme` : sans notification, juste motif, accord ou décès, aucune
   suite d'événements ne met fin à la relation ;
 * `duree_minimale` : un licenciement ordinaire n'intervient jamais avant
-  « durée d'essai + préavis à la fin de l'essai » (60 jours pour l'essai de
+  « durée d'essai + préavis à la fin de l'essai » (38 jours pour l'essai de
   30 jours par défaut), quelles que soient les stipulations ; ce n'est
   pas vrai d'une démission, dont le préavis peut être raccourci
   (`demission_sans_duree_minimale`, dans `Modele.lean`) ;
@@ -592,7 +592,7 @@ theorem duree_minimale_of (k : Contrat) (evs : List (Evenement I)) {p : Partie} 
 /-- **Durée minimale (P1).** Pour tous délais admissibles, donc quels que
 soient l'accord d'entreprise et le contrat, un licenciement ordinaire
 intervient au plus tôt à « durée d'essai + préavis légal à la fin de
-l'essai » : 60 jours avec l'essai de 30 jours par défaut. -/
+l'essai » : 38 jours avec l'essai de 30 jours par défaut. -/
 theorem duree_minimale (k : Contrat) (evs : List (Evenement I)) {D : Delais}
     (hD : D.Admissible) {j : Jour}
     (h : (execute k D evs).phase = .termine (.resiliationOrdinaire .employeur) j) :
@@ -631,23 +631,23 @@ def contratType : Contrat :=
 /-- `n` jours qui passent. -/
 def jours (n : ℕ) : List (Evenement interpretationVide) := List.replicate n .jourPasse
 
-/-- Licenciement reçu au jour 400 (1 an et 35 jours) : 60 jours de préavis,
-dernier jour 460. -/
+/-- Licenciement reçu au jour 400 (1 an et 35 jours) : 30 jours de préavis,
+dernier jour 430. -/
 example : (execute contratType Delais.legal (jours 400 ++ [.notification .employeur] ++ jours 61)).phase
-    = .termine (.resiliationOrdinaire .employeur) 460 := by
+    = .termine (.resiliationOrdinaire .employeur) 430 := by
   decide +kernel
 
 /-- Même licenciement, avec 10 jours d'incapacité pendant le préavis :
-le préavis est prolongé d'autant, dernier jour 470. -/
+le préavis est prolongé d'autant, dernier jour 440. -/
 example : (execute contratType Delais.legal (jours 400 ++ [.notification .employeur] ++ jours 10 ++
     [.debutProtection] ++ jours 10 ++ [.finProtection] ++ jours 51)).phase
-    = .termine (.resiliationOrdinaire .employeur) 470 := by
+    = .termine (.resiliationOrdinaire .employeur) 440 := by
   decide +kernel
 
-/-- Rupture d'essai reçue au jour 28 : le préavis de 28 jours déborde après la
-fin de l'essai (jour 30), dernier jour 56. -/
-example : (execute contratType Delais.legal (jours 28 ++ [.notification .salarie] ++ jours 29)).phase
-    = .termine (.ruptureEssai .salarie) 56 := by
+/-- Rupture d'essai reçue au jour 28 : le préavis de 8 jours déborde après la
+fin de l'essai (jour 30), dernier jour 36. -/
+example : (execute contratType Delais.legal (jours 28 ++ [.notification .salarie] ++ jours 9)).phase
+    = .termine (.ruptureEssai .salarie) 36 := by
   decide +kernel
 
 end Prouvhommes

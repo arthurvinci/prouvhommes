@@ -17,7 +17,7 @@
 | Module | Contenu |
 |---|---|
 | Lecteur d'articles | Concepts 1 à 3 ; niveau d'impérativité en marge (M4) |
-| Simulateur d'indemnité | P6 exact, courbe smoothstep comparée au droit actuel |
+| Simulateur d'indemnité | P6 exact, courbe concave (un tiers de mois par année, freinage de 16 à 20 ans) comparée au droit actuel |
 | Simulateur de préavis | M8 : la courbe continue comparée aux paliers du droit actuel, et ce que change une notification reçue un jour plus tard (`fin_preavis_succ`) |
 | Démo anti-manipulation | Varier le dernier salaire : SR ne bouge que de αΔ/B (moins de Δ/22 après 5 ans à temps plein) |
 | Tableau des preuves | Promesses en français, statut (prouvé, `sorry`, à écrire), lien vers le théorème |

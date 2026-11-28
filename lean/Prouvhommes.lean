@@ -4,6 +4,7 @@ import Prouvhommes.Smoothstep
 import Prouvhommes.SalaireReference
 import Prouvhommes.Indemnite
 import Prouvhommes.Preavis
+import Prouvhommes.NonAbus
 import Prouvhommes.Contrat
 import Prouvhommes.Rupture
 import Prouvhommes.CongeAbusif

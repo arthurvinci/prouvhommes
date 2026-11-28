@@ -7,15 +7,15 @@ Un seul préavis, pendant l'essai comme après, fonction **continue** de
 l'ancienneté au jour de la réception de la notification. La courbe est affine
 par morceaux et passe par :
 
-| ancienneté | 0 | 30 jours | 1 an (365 j) | 9 ans (3 285 j) et plus |
+| ancienneté | 0 | 1 an (365 j) | 5 ans (1 825 j) | 9 ans (3 285 j) et plus |
 |---|---|---|---|---|
 | préavis | 7 j | 30 j | 60 j | 90 j |
 
-Elle est **concave** (ses pentes décroissent : 23/30, 6/67, 3/292, puis 0) :
-c'est donc le minimum de ses quatre morceaux, ce qui rend les preuves
-élémentaires. Le résultat est arrondi au jour inférieur. En `ℕ`, la
-soustraction tronquée ne change rien : avant son point de départ, un morceau
-vaut sa valeur en ce point, qui dépasse déjà la courbe.
+Elle est **concave** (ses pentes décroissent : 23/365, 3/146, puis 0) : c'est
+donc le minimum de ses trois morceaux, ce qui rend les preuves élémentaires.
+Le résultat est arrondi au jour inférieur. En `ℕ`, la soustraction tronquée ne
+change rien : avant un an, le deuxième morceau vaut 30, ce qui dépasse déjà le
+premier.
 
 Il n'y a aucun effet de seuil : un jour d'ancienneté de plus allonge le préavis
 d'au plus un jour (`preavis_succ_le`). Notifier un jour plus tard fait donc
@@ -30,15 +30,16 @@ le début du contrat ; une année révolue vaut 365 jours.
 namespace Prouvhommes
 
 /-- **Préavis** en jours, pour une notification reçue au jour `j` d'ancienneté
-(P3, P4) : `⌊min(7 + 23j/30, 30 + 6(j − 30)/67, 60 + 3(j − 365)/292, 90)⌋`. -/
+(P3, P4) : `⌊min(7 + 23j/365, 30 + 3(j − 365)/146, 90)⌋`. -/
 def preavis (j : Jour) : ℕ :=
-  min (min (7 + 23 * j / 30) (30 + 6 * (j - 30) / 67)) (min (60 + 3 * (j - 365) / 292) 90)
+  min (min (7 + 23 * j / 365) (30 + 3 * (j - 365) / 146)) 90
 
 /-! ## Points de passage -/
 
 theorem preavis_zero : preavis 0 = 7 := by decide
-theorem preavis_un_mois : preavis 30 = 30 := by decide
-theorem preavis_un_an : preavis 365 = 60 := by decide
+theorem preavis_un_mois : preavis 30 = 8 := by decide
+theorem preavis_un_an : preavis 365 = 30 := by decide
+theorem preavis_cinq_ans : preavis 1825 = 60 := by decide
 theorem preavis_neuf_ans : preavis 3285 = 90 := by decide
 
 /-- Au-delà de 9 ans, le préavis est constant : 90 jours. -/
@@ -75,14 +76,6 @@ theorem fin_preavis_succ (j : Jour) :
   have h1 := preavis_monotone (by omega : j ≤ j + 1)
   have h2 := preavis_succ_le j
   omega
-
-/-- À partir de la fin d'un essai de 30 jours, le préavis n'est jamais plus
-court que dans la version à paliers de la charte v0.5 (30 jours la première
-année, 60 jours de la 2ᵉ à la 9ᵉ, 90 jours ensuite). -/
-theorem preavis_ge_paliers {j : Jour} (h : 30 ≤ j) :
-    (if j < 365 then 30 else if j < 3285 then 60 else 90) ≤ preavis j := by
-  unfold preavis
-  split_ifs <;> omega
 
 /-! ## Ancienneté -/
 
