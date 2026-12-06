@@ -226,18 +226,21 @@ theorem indemnite_saut_quotidien {sr : ℚ} (hsr : 0 ≤ sr) (j : Jour) :
 
 /-! ## Cas où l'indemnité est due -/
 
-/-- L'indemnité est due en cas de résiliation ordinaire par l'employeur et
-d'accord écrit des parties (P6). Sans ce plancher, l'accord écrit serait pour
-l'employeur la voie la moins chère pour mettre fin au contrat (M9). -/
+/-- L'indemnité est due en cas de rupture voulue par l'employeur, pendant
+l'essai ou par résiliation ordinaire, et d'accord écrit des parties (P6). Sans
+cela, la rupture d'essai ou l'accord écrit serait pour l'employeur la voie la
+moins chère pour mettre fin au contrat (M9). -/
 def indemniteDue : CauseFin → Bool
+  | .ruptureEssai .employeur => true
   | .resiliationOrdinaire .employeur => true
   | .accordCommun => true
   | _ => false
 
 theorem indemniteDue_iff (c : CauseFin) :
-    indemniteDue c = true ↔ c = .resiliationOrdinaire .employeur ∨ c = .accordCommun := by
+    indemniteDue c = true ↔
+      c = .ruptureEssai .employeur ∨ c = .resiliationOrdinaire .employeur ∨ c = .accordCommun := by
   cases c with
-  | ruptureEssai p => simp [indemniteDue]
+  | ruptureEssai p => cases p <;> simp [indemniteDue]
   | resiliationOrdinaire p => cases p <;> simp [indemniteDue]
   | resiliationImmediate p => simp [indemniteDue]
   | accordCommun => simp [indemniteDue]
@@ -249,10 +252,11 @@ cause de la fin du contrat. -/
 def indemniteRupture (h : List MoisTravaille) (j : Jour) (c : CauseFin) : Centimes :=
   if indemniteDue c then indemnite (salaireReference h) j else 0
 
-/-- Pas d'indemnité en cas de démission, de rupture d'essai, de résiliation
-immédiate pour juste motif ou de décès. -/
+/-- Pas d'indemnité en cas de démission, de rupture d'essai par le salarié, de
+résiliation immédiate pour juste motif ou de décès. -/
 theorem indemniteRupture_eq_zero {c : CauseFin} (hc : c ≠ .resiliationOrdinaire .employeur)
-    (hc' : c ≠ .accordCommun) (h : List MoisTravaille) (j : Jour) :
+    (hc' : c ≠ .accordCommun) (hc'' : c ≠ .ruptureEssai .employeur)
+    (h : List MoisTravaille) (j : Jour) :
     indemniteRupture h j c = 0 := by
   have : indemniteDue c = false := by
     cases hd : indemniteDue c
@@ -266,6 +270,14 @@ d'éviter l'indemnité (M9). Un accord ou le contrat peut prévoir plus
 (`indemnite_ge_legal`). -/
 theorem indemniteRupture_accord (h : List MoisTravaille) (j : Jour) :
     indemniteRupture h j .accordCommun = indemniteRupture h j (.resiliationOrdinaire .employeur) := by
+  simp [indemniteRupture, indemniteDue]
+
+/-- **Rupture d'essai par l'employeur.** Elle verse la même indemnité qu'un
+licenciement à la même ancienneté : l'essai ne permet pas à l'employeur de
+faire tourner les salariés sans rien payer (M9). -/
+theorem indemniteRupture_essai (h : List MoisTravaille) (j : Jour) :
+    indemniteRupture h j (.ruptureEssai .employeur)
+      = indemniteRupture h j (.resiliationOrdinaire .employeur) := by
   simp [indemniteRupture, indemniteDue]
 
 /-- **T-PLAFOND.** L'indemnité légale de rupture ne dépasse jamais 6 mois de

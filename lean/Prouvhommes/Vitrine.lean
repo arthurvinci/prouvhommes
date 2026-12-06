@@ -69,7 +69,7 @@ namespace Prouvhommes
 /-- info: 'Prouvhommes.salaireReference_mois_proche' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms salaireReference_mois_proche
 
-/-! Pas d'indemnité hors licenciement ordinaire et accord écrit. -/
+/-! Pas d'indemnité hors rupture par l'employeur (essai ou licenciement) et accord écrit. -/
 
 /-- info: 'Prouvhommes.indemniteRupture_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms indemniteRupture_eq_zero
@@ -154,6 +154,11 @@ namespace Prouvhommes
 
 /-- info: 'Prouvhommes.indemniteRupture_accord' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms indemniteRupture_accord
+
+/-! Une rupture d'essai par l'employeur verse la même indemnité qu'un licenciement. -/
+
+/-- info: 'Prouvhommes.indemniteRupture_essai' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms indemniteRupture_essai
 
 /-! Un licenciement reçu au jour 364 finit au jour 393, reçu au jour 365 il finit au jour 395 (31 jours plus tard avec les anciens paliers). -/
 

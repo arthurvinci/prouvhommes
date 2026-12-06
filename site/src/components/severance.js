@@ -3,14 +3,15 @@
 // view). Everything follows the live thresholds.
 
 import { params } from "../lib/params.js";
-import { coefficient, currentLawCoefficient, historyMonths, isSeveranceDue, severancePay } from "../lib/p6.js";
+import { TRIAL_MAX_DAYS, coefficient, currentLawCoefficient, historyMonths, isSeveranceDue, severancePay } from "../lib/p6.js";
 import { toNumber } from "../lib/rational.js";
 import { decimal, euros, fraction, parseEuros, seniorityDays } from "../lib/format.js";
 
 const CAUSES = [
   ["ordinaryTermination:employer", "Licenciement (résiliation ordinaire par l’employeur)"],
   ["ordinaryTermination:employee", "Démission"],
-  ["trialTermination:employer", "Rupture pendant la période d’essai"],
+  ["trialTermination:employer", "Rupture pendant l’essai par l’employeur"],
+  ["trialTermination:employee", "Rupture pendant l’essai par le salarié"],
   ["immediateTermination:employer", "Résiliation immédiate pour juste motif"],
   ["mutualAgreement:", "Accord écrit des parties"],
   ["death:", "Décès du salarié"],
@@ -90,16 +91,20 @@ ${
   let salary = 300000n;
 
   function render() {
-    // Past the saturation the amount can't grow: the slider stops there
-    // (setting max clamps the value).
-    const sat = params.p6.saturationDays;
-    seniorityInput.max = String(sat);
-    const j = Number(seniorityInput.value);
-    $('[data-out="seniority"]').textContent = j === sat ? `${seniorityDays(j)}, plafond atteint` : seniorityDays(j);
-    seniorityInput.setAttribute("aria-valuetext", seniorityDays(j));
-    seniorityInput.style.setProperty("--fill", `${(j / sat) * 100}%`);
-
     const [kind, party] = causeInput.value.split(":");
+    // Past the saturation the amount can't grow: the slider stops there.
+    // A trial lasts 90 days at most: the slider stops there for a trial
+    // termination (setting max clamps the value).
+    const sat = params.p6.saturationDays;
+    const trial = kind === "trialTermination";
+    const max = trial ? TRIAL_MAX_DAYS : sat;
+    seniorityInput.max = String(max);
+    const j = Number(seniorityInput.value);
+    $('[data-out="seniority"]').textContent =
+      j === max ? `${seniorityDays(j)}, ${trial ? "essai le plus long" : "plafond atteint"}` : seniorityDays(j);
+    seniorityInput.setAttribute("aria-valuetext", seniorityDays(j));
+    seniorityInput.style.setProperty("--fill", `${(j / max) * 100}%`);
+
     const due = isSeveranceDue({ kind, party });
     const history = Array.from({ length: Math.max(1, historyMonths(j)) }, () => salary);
     const pay = severancePay(history, j, { kind, party }, params.p6);
@@ -108,7 +113,7 @@ ${
     $('[data-out="detail"]').innerHTML =
       due
         ? `${decimal(coef)} mois de salaire de référence${coef.d === 1n ? "" : ` (exactement ${fraction(coef)})`}. Calcul : ⌊ ${euros(salary)} × ${fraction(coef)} ⌋, arrondi une seule fois, au centime inférieur.`
-        : "Pas d’indemnité : elle n’est due qu’en cas de licenciement ordinaire ou d’accord écrit (I et III).";
+        : "Pas d’indemnité : elle n’est due qu’en cas de rupture par l’employeur, pendant l’essai ou par licenciement, ou d’accord écrit (I et III).";
 
     // Nothing to plot when no severance is due: every curve would be 0.
     for (const el of root.querySelectorAll("[data-due-only]")) el.hidden = !due;
